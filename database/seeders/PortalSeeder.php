@@ -1,0 +1,75 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use App\Models\Journal;
+use App\Models\PortalLink;
+use App\Models\SiteSetting;
+use App\Models\TeamMember;
+use Illuminate\Database\Seeder;
+
+class PortalSeeder extends Seeder
+{
+    public function run(): void
+    {
+        SiteSetting::firstOrCreate(['id' => 1], [
+            'site_name' => 'Denpasar Institute', 'tagline' => 'Research & Innovation',
+            'hero_title' => 'E-Journal Denpasar Institute',
+            'hero_subtitle' => 'Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute',
+            'hero_note' => 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.',
+            'email' => 'info@denpasarinstitute.id', 'location' => 'Denpasar, Bali Indonesia',
+            'footer_description' => 'Portal Jurnal Ilmiah resmi dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute',
+            'footer_note' => 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',
+        ]);
+        $categories = collect(['Lain-lain', 'Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains'])
+            ->mapWithKeys(fn (string $name, int $index): array => [$name => Category::firstOrCreate(['name' => $name], ['sort_order' => $index])->id]);
+        foreach ([
+            ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Lain-lain'],
+            ['JHPSM', 'Journal of Health Promotion and Service Management', 'Kedokteran & Kesehatan'],
+            ['JASINTEK', 'Jurnal Aplikasi dan Inovasi IPTEK', 'Teknik & Sains'],
+            ['IJAS', 'International Journal of Art and Socio-Cultural Studies', 'Sosial & Politik'],
+            ['JSEA', 'Jurnal Sains Ekonomi dan Akuntansi (JSEA)', 'Ekonomi & Bisnis'],
+            ['JSET', 'Jurnal SDM dan Ekonomi Terapan', 'Ekonomi & Bisnis'],
+            ['JPTP', 'Jurnal Pendidikan dan Teknologi Pembelajaran', 'Teknik & Sains'],
+            ['JSPP', 'Jurnal Sains Pariwisata dan Perhotelan', 'Lain-lain'],
+            ['JKSTA', 'Jurnal Komputasi Terapan dan Sistem Aplikasi', 'Teknik & Sains'],
+            ['JIH', 'Jurnal Ilmu Hukum dan Kebijakan', 'Ilmu Hukum'],
+            ['JMB', 'Jurnal Manajemen dan Bisnis', 'Ekonomi & Bisnis'],
+            ['JSP', 'Jurnal Sosial dan Politik', 'Sosial & Politik'],
+        ] as $index => [$code, $title, $category]) {
+            Journal::firstOrCreate(['code' => $code], ['title' => $title, 'category_id' => $categories[$category], 'description' => $title.' merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.', 'sort_order' => $index]);
+        }
+        foreach ([
+            ['IW', 'I Nyoman Cahyadi Wijaya', 'Politeknik Negeri Bali', 'JSPP', 'Editor'],
+            ['DF', 'Daeng Sani Ferdiansyah', 'Institut Agama Islam Hamzanwadi NW Pancor', 'JSPP', 'Editor'],
+            ['HF', 'Hilwa Aliyyah Fiddien', 'Airlangga University', 'JCDDC, JNK, IJOLIDA +1', 'Reviewer'],
+            ['ZA', 'Zahra Salsabilla Andira', 'Universitas Airlangga', 'IJOLIDA, IJAS', 'Reviewer'],
+            ['PK', 'Pedro Yohanes Kawer', 'Dinas Pariwisata Raja Ampat', 'JSPP', 'Reviewer'],
+            ['LB', 'Lukman Ahmadi Bulkaini', 'Politeknik Pariwisata Lombok', 'JSPP', 'Reviewer'],
+            ['IN', 'I Gusti Ayu Suci Nurtirtawatty', 'Politeknik Negeri Bali', 'JSPP', 'Reviewer'],
+            ['VH', 'Vicky Hanoi', 'Politeknik Negeri Bali', 'JSPP', 'Reviewer'],
+            ['IS', 'I Made Subaga', 'Kuta Heritage managed by Accor', 'JSPP', 'Reviewer'],
+            ['IA', 'I Ketut Edi Artawan', 'Taco Casa Group', 'JSPP', 'Reviewer'],
+            ['FH', 'Faisal Riza Hasbullah', 'Balai Penjaminan Mutu Pendidikan', 'JPTP', 'Reviewer'],
+            ['AM', 'Ary Marheni', 'Universitas Hindu Negeri Sugriwa', 'JSPP', 'Reviewer'],
+            ['IL', 'I Nengah Laba', 'Universitas Dhyana Pura', 'JSET', 'Reviewer'],
+            ['WP', 'Wahyu Pradnyana', 'Magister Pariwisata, Universitas Udayana', 'JSPP', 'Reviewer'],
+            ['AW', 'Alvina Wijayanto', 'Universitas Airlangga', 'IJOLIDA', 'Reviewer'],
+            ['SH', 'Sadad Halim', 'Manajemen Informatika', 'JASINTEK', 'Reviewer'],
+            ['MR', 'Muhammad Rif’ah', 'Universitas Muhammadiyah Makassar', 'JPTP', 'Reviewer'],
+        ] as $index => [$initials, $name, $institution, $journals, $role]) {
+            TeamMember::firstOrCreate(['name' => $name], compact('initials', 'institution', 'journals', 'role') + ['sort_order' => $index]);
+        }
+        foreach ([
+            'header' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Crashiding' => '#kontak', 'Book Chapter' => '#kontak', 'Jurnal Manajemen' => '#pengelola', 'Reputable Jurnal' => '#jurnal'],
+            'footer_important' => ['Denpasar Institute' => '#kontak', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Konsultan' => '#kontak', 'Bursa SDM' => '#kontak', 'GRCS Club' => '#kontak', 'Event' => '#kontak', 'Kontak Kami' => '#kontak'],
+            'footer_navigation' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Portal Anggota' => '#kontak'],
+        ] as $placement => $links) {
+            $index = 0;
+            foreach ($links as $label => $url) {
+                PortalLink::firstOrCreate(compact('placement', 'label'), ['url' => $url, 'sort_order' => $index++]);
+            }
+        }
+    }
+}
