@@ -25,18 +25,18 @@ class PortalSeeder extends Seeder
         $categories = collect(['Lain-lain', 'Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains', 'Pariwisata', 'Bahasa dan Sastra', 'Pendidikan'])
             ->mapWithKeys(fn (string $name, int $index): array => [$name => Category::firstOrCreate(['name' => $name], ['sort_order' => $index])->id]);
         foreach ([
-            ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Lain-lain'],
-            ['JHPSM', 'Journal of Health Promotion and Service Management', 'Kedokteran & Kesehatan'],
-            ['JASINTEK', 'Jurnal Aplikasi dan Inovasi IPTEK', 'Teknik & Sains'],
-            ['IJAS', 'International Journal of Art and Socio-Cultural Studies', 'Sosial & Politik'],
-            ['JSEA', 'Jurnal Sains Ekonomi dan Akuntansi (JSEA)', 'Ekonomi & Bisnis'],
             ['JSET', 'Jurnal SDM dan Ekonomi Terapan', 'Ekonomi & Bisnis'],
-            ['JPTP', 'Jurnal Pendidikan dan Teknologi Pembelajaran', 'Teknik & Sains'],
-            ['JSPP', 'Jurnal Sains Pariwisata dan Perhotelan', 'Lain-lain'],
-            ['JKSTA', 'Jurnal Komputasi Terapan dan Sistem Aplikasi', 'Teknik & Sains'],
-            ['JIH', 'Jurnal Ilmu Hukum dan Kebijakan', 'Ilmu Hukum'],
-            ['JMB', 'Jurnal Manajemen dan Bisnis', 'Ekonomi & Bisnis'],
-            ['JSP', 'Jurnal Sosial dan Politik', 'Sosial & Politik'],
+            ['JPTP', 'Jurnal Pendidikan dan Teknologi Pembelajaran', 'Pendidikan'],
+            ['JSEA', 'Jurnal Sains Ekonomi dan Akuntansi', 'Ekonomi & Bisnis'],
+            ['JSPP', 'Jurnal Sains Pariwisata dan Perhotelan', 'Pariwisata'],
+            ['JUNEK', 'Jurnal Neraca Keadilan', 'Ilmu Hukum'],
+            ['JASINTEK', 'Jurnal Aplikasi dan Inovasi IPTEK', 'Teknik & Sains'],
+            ['JSDKA', 'Jurnal Sains Data dan Kecerdasan Artifisial', 'Teknik & Sains'],
+            ['JKTSA', 'Journal of Komputasi Terapan dan Sistem Aplikasi', 'Teknik & Sains'],
+            ['JHPSM', 'Journal of Health Promotion and Service Management', 'Kedokteran & Kesehatan'],
+            ['JCDDC', 'Journal of Creative Design and Digital Communication', 'Lain-lain'],
+            ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Bahasa dan Sastra'],
+            ['IJAS', 'International Journal of Art and Socio-Cultural Studies', 'Sosial & Politik'],
         ] as $index => [$code, $title, $category]) {
             Journal::firstOrCreate(['code' => $code], ['title' => $title, 'category_id' => $categories[$category], 'description' => $title.' merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.', 'sort_order' => $index]);
         }

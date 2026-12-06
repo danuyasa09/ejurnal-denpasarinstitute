@@ -378,3 +378,40 @@ html[data-theme="dark"] .reputable-category { background: #152436ed; color: #a8d
 @media(max-width:1050px) { .reputable-grid { grid-template-columns: 1fr; } }
 @media(max-width:600px) { .section-heading { margin-bottom: 18px; } .reputable-section { padding: 46px 0 52px; } .reputable-grid { gap: 14px; } .reputable-card { grid-template-columns: 112px minmax(0, 1fr); border-radius: 14px; } .reputable-cover-wrap { padding: 9px; } .reputable-cover { min-height: 190px; } .reputable-category { bottom: 16px; left: 14px; max-width: calc(100% - 28px); font-size: .6rem; } .reputable-content { padding: 13px; } .reputable-content h3 { font-size: .9rem; } .reputable-content p { font-size: .7rem; } .reputable-actions > * { min-height: 35px; font-size: .7rem; } }
 @media(max-width:390px) { .reputable-card { grid-template-columns: 92px minmax(0, 1fr); } .reputable-content { padding: 10px; } .indexing-links { gap: 4px; } .indexing-links a { font-size: .6rem; } }
+.reputable-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+.reputable-heading .section-heading { margin-bottom: 0; }
+.manager-dialog { width: min(760px, calc(100% - 28px)); max-height: 90vh; overflow-y: auto; padding: 30px; }
+.manager-dialog-header h2 { margin-top: 12px; font-size: 1.5rem; }
+.manager-dialog-subtitle { margin-top: 6px; font-size: .875rem; color: var(--muted); }
+.manager-form { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.manager-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.manager-field { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.manager-field > label, .manager-field > legend { font-size: .85rem; font-weight: 600; color: var(--ink); line-height: 1.5; padding: 0; }
+.required-mark { color: var(--red); }
+.manager-field input[type="text"],
+.manager-field input[type="email"],
+.manager-field input[type="url"],
+.manager-field textarea,
+.manager-field input[type="file"] { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: .86rem; transition: border-color .2s ease, box-shadow .2s ease; }
+.manager-field textarea { resize: vertical; }
+.manager-field input[type="text"]:focus,
+.manager-field input[type="email"]:focus,
+.manager-field input[type="url"]:focus,
+.manager-field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #2878c722; outline: none; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 2px; }
+.choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding-top: 2px; }
+.choice-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.choice-item { display: inline-flex; align-items: flex-start; gap: 8px; font-size: .84rem; color: var(--ink); cursor: pointer; line-height: 1.45; }
+.choice-item input { margin-top: 3px; accent-color: var(--blue); flex-shrink: 0; }
+.field-hint, .field-hint-inline { font-size: .75rem; font-weight: 400; color: var(--muted); }
+.field-hint a, .field-hint-inline a { color: var(--blue-deep); text-decoration: underline; overflow-wrap: anywhere; }
+.field-error { font-size: .75rem; color: #c61a27; font-weight: 500; }
+.manager-alert { margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: .84rem; line-height: 1.55; }
+.manager-alert-success { margin-bottom: 20px; border: 1px solid #8fd3ad; background: #edfaf2; color: #145b36; font-weight: 500; }
+.manager-alert-error { border: 1px solid #f5b4ba; background: #fff1f2; color: #9c1623; }
+.manager-alert-error ul { margin: 6px 0 0 18px; list-style: disc; }
+.manager-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+html[data-theme="dark"] .manager-alert-success { border-color: #2c7a51; background: #123322; color: #9be8bf; }
+html[data-theme="dark"] .manager-alert-error { border-color: #7c2b35; background: #361419; color: #ffb3ba; }
+html[data-theme="dark"] .field-error { color: #ff8e99; }
+@media(max-width:640px) { .manager-dialog { padding: 20px 16px; } .manager-grid-2, .choice-grid { grid-template-columns: 1fr; } .manager-form-actions { flex-direction: column-reverse; } .manager-form-actions .button { width: 100%; } }

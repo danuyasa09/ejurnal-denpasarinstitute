@@ -19,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class JournalResource extends Resource
@@ -29,7 +30,7 @@ class JournalResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Jurnal';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
     public static function form(Schema $schema): Schema
     {
@@ -63,11 +64,13 @@ class JournalResource extends Resource
                 TextColumn::make('code')->label('Singkatan')->searchable(),
                 TextColumn::make('title')->label('Judul')->searchable()->wrap(),
                 TextColumn::make('category.name')->label('Kategori'),
+                IconColumn::make('is_reputable')->label('Reputable')->boolean(),
                 IconColumn::make('is_published')->label('Terbit')->boolean(),
                 TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->filters([
-                //
+                TernaryFilter::make('is_reputable')->label('Reputable Journal'),
+                TernaryFilter::make('is_published')->label('Status Terbit'),
             ])
             ->recordActions([
                 EditAction::make(),

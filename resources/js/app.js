@@ -90,8 +90,29 @@ document.querySelectorAll('[data-detail-title]').forEach((button) => button.addE
     document.querySelector('#detail-description').textContent = button.dataset.detailDescription;
     dialog.showModal();
 }));
-document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+function setupFormModal(dialogSelector, openSelector, closeSelectors) {
+    const modal = document.querySelector(dialogSelector);
+    const trigger = document.querySelector(openSelector);
+    if (!modal || !trigger) {
+        return;
+    }
+    trigger.addEventListener('click', () => modal.showModal());
+    closeSelectors.forEach((selector) => {
+        document.querySelector(selector)?.addEventListener('click', () => modal.close());
+    });
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            modal.close();
+        }
+    });
+    if (modal.dataset.openOnLoad === 'true') {
+        modal.showModal();
+    }
+}
+setupFormModal('#manager-dialog', '#open-manager-form', ['#close-manager-form', '#cancel-manager-form']);
+setupFormModal('#reputable-dialog', '#open-reputable-form', ['#close-reputable-form', '#cancel-reputable-form']);
 let toastTimer;
 document.querySelectorAll('[data-notice]').forEach((button) => button.addEventListener('click', () => {
     const toast = document.querySelector('#toast');

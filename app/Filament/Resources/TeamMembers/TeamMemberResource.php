@@ -28,7 +28,7 @@ class TeamMemberResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Editor & Reviewer';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
     public static function form(Schema $schema): Schema
     {

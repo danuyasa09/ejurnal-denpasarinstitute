@@ -1,0 +1,173 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+:root {
+    --di-page: #f6faff;
+    --di-surface: #ffffff;
+    --di-surface-soft: #edf6ff;
+    --di-line: #dce9f5;
+    --di-ink: #152b45;
+    --di-muted: #6d8299;
+    --di-blue: #2878c7;
+    --di-blue-deep: #155493;
+    --di-blue-pale: #e8f4ff;
+    --di-red: #d60917;
+}
+
+:root.dark {
+    --di-page: #0d1724;
+    --di-surface: #152436;
+    --di-surface-soft: #111f30;
+    --di-line: #293d52;
+    --di-ink: #e7f1fc;
+    --di-muted: #a1b3c7;
+    --di-blue: #61a9ed;
+    --di-blue-deep: #8bc8ff;
+    --di-blue-pale: #1d3853;
+    --di-red: #f25563;
+}
+
+.fi-body {
+    background-color: var(--di-page);
+    background-image: radial-gradient(circle at 88% 0%, rgba(40, 120, 199, 0.08), transparent 42%);
+    color: var(--di-ink);
+}
+
+.dark .fi-body {
+    background-image: radial-gradient(circle at 88% 0%, rgba(97, 169, 237, 0.1), transparent 44%);
+}
+
+/* Topbar echoing the front-page blue bar and clean white header */
+.fi-topbar {
+    border-top: 4px solid var(--di-blue-deep);
+    border-bottom: 1px solid var(--di-line);
+    background-color: var(--di-surface);
+    box-shadow: 0 6px 20px rgba(21, 84, 147, 0.06);
+}
+
+.dark .fi-topbar {
+    border-top-color: var(--di-blue);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+/* Sidebar styled like the front-page card surface */
+@media (min-width: 1024px) {
+    .fi-sidebar {
+        border-inline-end: 1px solid var(--di-line);
+        background-color: var(--di-surface);
+        box-shadow: 4px 0 24px rgba(21, 62, 101, 0.04);
+    }
+
+    .dark .fi-sidebar {
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+    }
+}
+
+.fi-sidebar-item-btn {
+    border-radius: 10px;
+    transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: var(--di-surface-soft);
+    transform: translateX(2px);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--di-blue-pale);
+    box-shadow: inset 3px 0 0 var(--di-blue);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--di-blue-deep);
+    font-weight: 600;
+}
+
+/* Page headings & breadcrumbs */
+.fi-header-heading {
+    color: var(--di-ink);
+    letter-spacing: -0.025em;
+}
+
+/* Cards, sections, tables, stats widgets, and modals */
+.fi-ta-ctn,
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-modal-window {
+    border: 1px solid var(--di-line);
+    border-radius: 16px;
+    background-color: var(--di-surface);
+    box-shadow: 0 8px 24px rgba(21, 62, 101, 0.06);
+}
+
+.dark .fi-ta-ctn,
+.dark .fi-section,
+.dark .fi-wi-stats-overview-stat,
+.dark .fi-modal-window {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.fi-wi-stats-overview-stat {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    border-color: #9dc8ee;
+    box-shadow: 0 16px 32px rgba(21, 84, 147, 0.12);
+}
+
+.dark .fi-wi-stats-overview-stat:hover {
+    border-color: #3d6d99;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.36);
+}
+
+.fi-ta-table > thead > tr {
+    background-color: var(--di-surface-soft);
+}
+
+.fi-ta-header-cell-label {
+    color: var(--di-blue-deep);
+    font-weight: 600;
+}
+
+.fi-ta-row {
+    transition: background-color 0.15s ease;
+}
+
+.fi-ta-row:hover {
+    background-color: var(--di-surface-soft);
+}
+
+.fi-btn {
+    border-radius: 9px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fi-btn:hover {
+    transform: translateY(-1px);
+}
+
+.fi-badge {
+    border-radius: 999px;
+}
+
+/* Login & simple pages echoing the front-page academic hero gradient */
+.fi-simple-layout {
+    background: linear-gradient(135deg, #071a2e 0%, #155493 52%, #2878c7 100%);
+}
+
+.fi-simple-main {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    background-color: var(--di-surface);
+    box-shadow: 0 24px 70px rgba(0, 26, 48, 0.4);
+}
+
+.fi-simple-layout-header .fi-theme-switcher {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+}

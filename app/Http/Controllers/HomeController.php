@@ -18,6 +18,7 @@ class HomeController extends Controller
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
             'journals' => Journal::with('category')->where('is_published', true)->where('is_reputable', false)->orderBy('sort_order')->orderBy('id')->get(),
             'reputableJournals' => Journal::with('category')->where('is_published', true)->where('is_reputable', true)->orderBy('sort_order')->orderBy('id')->get(),
+            'formJournals' => Journal::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'members' => TeamMember::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'links' => PortalLink::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get()->groupBy('placement'),
         ]);
