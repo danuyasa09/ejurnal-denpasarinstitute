@@ -6,6 +6,7 @@ use App\Filament\Resources\Journals\Pages\ManageJournals;
 use App\Filament\Resources\PortalLinks\Pages\ManagePortalLinks;
 use App\Filament\Resources\SiteSettings\Pages\ManageSiteSettings;
 use App\Filament\Resources\SiteSettings\SiteSettingResource;
+use App\Models\Category;
 use App\Models\Journal;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -66,6 +67,29 @@ class PortalBackofficeTest extends TestCase
         ])->assertHasNoActionErrors();
         $this->assertDatabaseHas('journals', ['code' => 'JRB', 'title' => 'Jurnal Riset Baru']);
         $this->get('/')->assertSee('Jurnal Riset Baru')->assertSee('https://example.org/jrb');
+    }
+
+    public function test_administrator_can_create_reputable_journals_with_indexing_links(): void
+    {
+        $this->actingAs($this->administrator());
+        $category = Category::where('name', 'Pariwisata')->firstOrFail();
+        Livewire::test(ManageJournals::class)->callAction(CreateAction::class, data: [
+            'title' => 'Jurnal Pariwisata Bereputasi',
+            'code' => 'JPB',
+            'category_id' => $category->id,
+            'issn' => '1234-5678',
+            'publisher' => 'Denpasar Institute Press',
+            'official_email' => 'journal@example.org',
+            'indexing_links' => ['scopus' => 'https://scopus.example.org/journal'],
+            'journal_url' => 'https://example.org/journal-info',
+            'description' => 'Publikasi penelitian pariwisata.',
+            'ojs_url' => 'https://example.org/current',
+            'is_reputable' => true,
+            'sort_order' => 20,
+            'is_published' => true,
+        ])->assertHasNoActionErrors();
+        $this->assertDatabaseHas('journals', ['code' => 'JPB', 'is_reputable' => true, 'publisher' => 'Denpasar Institute Press']);
+        $this->get('/')->assertSee('Jurnal Pariwisata Bereputasi')->assertSee('Scopus')->assertSee('journal@example.org');
     }
 
     public function test_unsafe_ojs_and_navigation_urls_are_rejected(): void

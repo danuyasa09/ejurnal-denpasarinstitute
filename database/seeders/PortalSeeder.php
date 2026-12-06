@@ -18,11 +18,11 @@ class PortalSeeder extends Seeder
             'hero_title' => 'E-Journal Denpasar Institute',
             'hero_subtitle' => 'Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute',
             'hero_note' => 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.',
-            'email' => 'info@denpasarinstitute.id', 'location' => 'Denpasar, Bali Indonesia',
+            'email' => 'ejournal@denpasarinstitute.com', 'location' => 'Denpasar, Bali Indonesia',
             'footer_description' => 'Portal Jurnal Ilmiah resmi dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute',
             'footer_note' => 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',
-        ]);
-        $categories = collect(['Lain-lain', 'Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains'])
+        ])->update(['email' => 'ejournal@denpasarinstitute.com']);
+        $categories = collect(['Lain-lain', 'Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains', 'Pariwisata', 'Bahasa dan Sastra', 'Pendidikan'])
             ->mapWithKeys(fn (string $name, int $index): array => [$name => Category::firstOrCreate(['name' => $name], ['sort_order' => $index])->id]);
         foreach ([
             ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Lain-lain'],
@@ -62,14 +62,15 @@ class PortalSeeder extends Seeder
             TeamMember::firstOrCreate(['name' => $name], compact('initials', 'institution', 'journals', 'role') + ['sort_order' => $index]);
         }
         foreach ([
-            'header' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Crashiding' => '#kontak', 'Book Chapter' => '#kontak', 'Jurnal Manajemen' => '#pengelola', 'Reputable Jurnal' => '#jurnal'],
+            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Croshiding' => '#croshiding', 'Book Chapter' => '#book-chapter', 'Reputable Journal' => '#reputable-journal', 'Manajemen' => '#pengelola'],
             'footer_important' => ['Denpasar Institute' => '#kontak', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Konsultan' => '#kontak', 'Bursa SDM' => '#kontak', 'GRCS Club' => '#kontak', 'Event' => '#kontak', 'Kontak Kami' => '#kontak'],
             'footer_navigation' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Portal Anggota' => '#kontak'],
         ] as $placement => $links) {
             $index = 0;
             foreach ($links as $label => $url) {
-                PortalLink::firstOrCreate(compact('placement', 'label'), ['url' => $url, 'sort_order' => $index++]);
+                PortalLink::updateOrCreate(compact('placement', 'label'), ['url' => $url, 'sort_order' => $index++]);
             }
         }
+        PortalLink::where('placement', 'header')->whereIn('label', ['Daftar Jurnal', 'Crashiding', 'Jurnal Manajemen', 'Reputable Jurnal'])->delete();
     }
 }

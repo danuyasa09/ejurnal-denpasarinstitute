@@ -9,11 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Journal extends Model
 {
-    protected $fillable = ['category_id', 'code', 'title', 'description', 'issn', 'cover', 'ojs_url', 'sort_order', 'is_published'];
+    protected $fillable = ['category_id', 'code', 'title', 'description', 'issn', 'publisher', 'official_email', 'indexing_links', 'journal_url', 'cover', 'ojs_url', 'is_reputable', 'sort_order', 'is_published'];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean'];
+        return ['indexing_links' => 'array', 'is_reputable' => 'boolean', 'is_published' => 'boolean'];
     }
 
     public function category(): BelongsTo
