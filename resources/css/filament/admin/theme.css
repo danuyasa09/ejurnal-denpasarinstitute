@@ -39,7 +39,7 @@
     background-image: radial-gradient(circle at 88% 0%, rgba(97, 169, 237, 0.1), transparent 44%);
 }
 
-/* Topbar echoing the front-page blue bar and clean white header */
+/* Topbar echoing the front-page blue bar and clean surface */
 .fi-topbar {
     border-top: 4px solid var(--di-blue-deep);
     border-bottom: 1px solid var(--di-line);
@@ -77,7 +77,7 @@
 
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     background-color: var(--di-blue-pale);
-    box-shadow: inset 3px 0 0 var(--di-blue);
+    box-shadow: inset 3px 0 0 var(--di-red);
 }
 
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
@@ -162,9 +162,14 @@
 
 .fi-simple-main {
     border: 1px solid rgba(255, 255, 255, 0.22);
+    border-top: 4px solid var(--di-red);
     border-radius: 18px;
     background-color: var(--di-surface);
     box-shadow: 0 24px 70px rgba(0, 26, 48, 0.4);
+}
+
+.fi-modal-window {
+    border-top: 4px solid var(--di-red);
 }
 
 .fi-simple-layout-header .fi-theme-switcher {

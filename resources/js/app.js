@@ -86,11 +86,14 @@ function renderCatalog() {
         const roleLabel = isEnglish
             ? (button.dataset.role === 'all' ? 'All' : button.dataset.role === 'Editor' ? 'Editors' : 'Reviewers')
             : (button.dataset.role === 'all' ? 'Semua' : button.dataset.role);
-        button.textContent = `♙ ${roleLabel} (${count})`;
+        button.textContent = `${roleLabel} (${count})`;
     });
-    document.querySelector('#empty-state').textContent = isEnglish
-        ? 'No journals match. Try another keyword or category.'
-        : 'Tidak ada jurnal yang sesuai. Coba kata kunci atau kategori lain.';
+    const emptyStateText = document.querySelector('#empty-state-text');
+    if (emptyStateText) {
+        emptyStateText.textContent = isEnglish
+            ? 'No journals match your search or category.'
+            : 'Tidak ada jurnal yang sesuai. Coba kata kunci atau kategori lain.';
+    }
     document.querySelectorAll('.journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
     document.querySelectorAll('.journal-actions .solid-button, .reputable-actions .reputable-visit').forEach((button) => {
         button.textContent = isEnglish ? 'Visit' : 'Kunjungi';
@@ -145,6 +148,9 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
     search.value = '';
     document.querySelector('[data-category="Semua Bidang"]').click();
 });
+document.querySelector('#empty-reset-catalog')?.addEventListener('click', () => {
+    document.querySelector('#reset-filters').click();
+});
 document.querySelectorAll('[data-page]').forEach((button) => button.addEventListener('click', () => {
     page = Number(button.dataset.page);
     renderCatalog();
@@ -180,9 +186,14 @@ function renderReputableCatalog() {
     const resultCount = document.querySelector('#reputable-result-count');
     if (resultCount) resultCount.textContent = isEnglish ? `${count} journals found.` : `${count} jurnal ditemukan.`;
     const emptyState = document.querySelector('#reputable-empty');
+    const emptyStateText = document.querySelector('#reputable-empty-text');
     if (emptyState) {
         emptyState.hidden = count > 0;
-        emptyState.textContent = isEnglish ? 'No reputable journals match this filter.' : 'Tidak ada jurnal bereputasi yang sesuai filter.';
+    }
+    if (emptyStateText) {
+        emptyStateText.textContent = isEnglish
+            ? 'No reputable journals match this filter yet.'
+            : 'Belum ada jurnal bereputasi yang sesuai filter.';
     }
 }
 if (reputableSearch) {
@@ -195,6 +206,12 @@ if (reputableSearch) {
     document.querySelector('#reset-reputable-filters').addEventListener('click', () => {
         reputableSearch.value = '';
         document.querySelector('[data-reputable-filter="all"]').click();
+    });
+    document.querySelector('#empty-reset-reputable')?.addEventListener('click', () => {
+        document.querySelector('#reset-reputable-filters').click();
+    });
+    document.querySelector('#empty-open-reputable')?.addEventListener('click', () => {
+        document.querySelector('#open-reputable-form')?.click();
     });
     renderReputableCatalog();
 }
@@ -280,6 +297,24 @@ function translateNotice(notice) {
     if (notice.includes('Alamat OJS')) return 'The OJS link for this journal has not been added yet.';
     return notice;
 }
+const navTranslations = {
+    Beranda: 'Home',
+    Jurnal: 'Journals',
+    'Daftar Jurnal': 'Journal Directory',
+    Crashiding: 'Proceedings',
+    Croshiding: 'Proceedings',
+    'Book Chapter': 'Book Chapters',
+    Manajemen: 'Management',
+    'Jurnal Manajemen': 'Journal Management',
+    'Reputable Journal': 'Reputable Journals',
+    'Reputable Jurnal': 'Reputable Journals',
+};
+function translateNavLinks(language) {
+    document.querySelectorAll('.main-nav a').forEach((link) => {
+        link.dataset.originalLabel ??= link.textContent.trim();
+        link.textContent = language === 'en' ? (navTranslations[link.dataset.originalLabel] || link.dataset.originalLabel) : link.dataset.originalLabel;
+    });
+}
 const footerTranslations = {
     'Denpasar Institute': 'Denpasar Institute',
     'Daftar Jurnal': 'Journal Directory',
@@ -291,8 +326,8 @@ const footerTranslations = {
     'Kontak Kami': 'Contact Us',
     Beranda: 'Home',
     'Portal Anggota': 'Member Portal',
-    'Croshiding': 'Proceedings',
-    'Reputable Journal': 'Reputable Journal',
+    Croshiding: 'Proceedings',
+    'Reputable Journal': 'Reputable Journals',
     Manajemen: 'Management',
     'Jelajahi Jurnal': 'Explore Journals',
     'Cari Jurnal': 'Find a Journal',
@@ -306,55 +341,41 @@ function translateFooterLinks(language) {
 const languageLabels = {
     id: {
         '.topbar > .site-container > div:last-child > a': 'Portal Anggota',
-        '.main-nav a[href="#beranda"]': 'Beranda',
-        '.main-nav a[href="#jurnal"]': 'Jurnal',
-        '.main-nav a[href="#croshiding"]': 'Croshiding',
-        '.main-nav a[href="#book-chapter"]': 'Book Chapter',
-        '.main-nav a[href="#reputable-journal"]': 'Reputable Journal',
-        '.main-nav a[href="#pengelola"]': 'Manajemen',
         '.search-jump': 'Cari Jurnal',
-        '.hero-label': 'PORTAL AKADEMIK',
         '.hero-copy h1': 'E-Journal Denpasar Institute',
         '.hero-copy p': 'Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute',
         '.hero-copy small': 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.',
         '.hero-copy .button-white': 'Jelajahi Jurnal',
         '.hero-copy .button-accent': 'Kirim Naskah',
-        '.catalog .section-heading .section-label': 'KATALOG PUBLIKASI',
         '.catalog .section-heading h2': 'Jelajahi Jurnal',
         '.catalog .section-heading p': 'Temukan publikasi ilmiah sesuai bidang minat Anda.',
-        '.reputable-section .section-label': 'PUBLIKASI TERINDEKS',
         '.reputable-section .section-heading h2': 'Reputable Journal',
         '.reputable-section .section-heading p': 'Jelajahi jurnal bereputasi nasional dan internasional.',
-        '.reputable-filters [data-reputable-filter="all"]': 'Semua Bidang',
-        '.reputable-filters [data-reputable-filter="Pariwisata"]': 'Pariwisata',
-        '.reputable-filters [data-reputable-filter="Bahasa dan Sastra"]': 'Bahasa dan Sastra',
-        '.reputable-filters [data-reputable-filter="Pendidikan"]': 'Pendidikan',
-        '#reputable-empty': 'Belum ada jurnal bereputasi yang sesuai filter.',
+        '#reputable-empty-text': 'Belum ada jurnal bereputasi yang sesuai filter.',
+        '#empty-reset-reputable': 'Tampilkan semua jurnal',
+        '#empty-open-reputable': 'Ajukan Jurnal',
         '.search-field input': 'Cari jurnal berdasarkan judul, singkatan, atau ISSN...',
         '.category-row > strong': 'Kategori:',
         '[data-category="Semua Bidang"]': 'Semua Bidang',
         '#reset-filters': 'Reset Filter',
-        '#empty-state': 'Tidak ada jurnal yang sesuai. Coba kata kunci atau kategori lain.',
+        '#reset-reputable-filters': 'Reset Filter',
+        '#empty-state-text': 'Tidak ada jurnal yang sesuai. Coba kata kunci atau kategori lain.',
+        '#empty-reset-catalog': 'Tampilkan semua jurnal',
         '#previous-page': '‹ Sebelum',
         '#next-page': 'Lanjut ›',
-        '.team-section .section-label': 'JURNAL MANAJEMEN',
         '.team-heading h2': 'Dewan Editor & Reviewer',
-        '.team-heading p': `Jajaran Editor dan Reviewer profesional yang menjaga standar kualitas publikasi ilmiah di lingkungan ${document.querySelector('.brand strong')?.textContent || 'Denpasar Institute'}.`,
-        '.team-filters [data-role="all"]': `♙ Semua (${document.querySelectorAll('.person-card').length})`,
-        '.team-filters [data-role="Editor"]': `♙ Editor (${document.querySelectorAll('.person-card.is-editor').length})`,
-        '.team-filters [data-role="Reviewer"]': `♙ Reviewer (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
-        '#open-manager-form': '▣ FORM PENGELOLA',
-        '#open-reputable-form': '▣ AJUKAN JURNAL',
-        '#croshiding h2': 'Croshiding',
-        '#book-chapter h2': 'Book Chapter',
+        '.team-heading p': `Jajaran editor dan reviewer profesional yang menjaga standar kualitas publikasi ilmiah di lingkungan ${document.querySelector('.brand strong')?.textContent || 'Denpasar Institute'}.`,
+        '.team-filters [data-role="all"]': `Semua (${document.querySelectorAll('.person-card').length})`,
+        '.team-filters [data-role="Editor"]': `Editor (${document.querySelectorAll('.person-card.is-editor').length})`,
+        '.team-filters [data-role="Reviewer"]': `Reviewer (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
+        '#open-manager-form': 'Daftar sebagai Pengelola',
+        '#open-reputable-form': 'Ajukan Jurnal',
         '.footer-grid > div:nth-child(2) h3': 'Tautan Penting',
         '.footer-grid > div:nth-child(3) h3': 'Navigasi Portal',
         '.footer-grid > div:first-child > p': 'Portal jurnal ilmiah resmi yang dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute.',
         '.footer-grid > div:last-child > p': 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',
         '.copyright': `© ${new Date().getFullYear()} Denpasar Institute. Semua Hak Cipta Dilindungi.`,
-        '#detail-dialog .section-label': 'PROFIL JURNAL',
         '.dialog-close': '×',
-        '#manager-dialog .manager-dialog-header .section-label': 'JURNAL MANAJEMEN',
         '#manager-dialog-title': 'Form Pengelola Jurnal',
         '#manager-dialog .manager-dialog-subtitle': 'Lengkapi data di bawah ini untuk mendaftar sebagai pengelola, editor, atau reviewer jurnal.',
         '#manager-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
@@ -376,22 +397,22 @@ const languageLabels = {
         '#reputable-dialog #rj-publisher': 'Nama penerbit jurnal',
         '#reputable-dialog #rj-email': 'editorial@jurnal.ac.id',
         '#reputable-dialog #rj-description': 'Tuliskan deskripsi singkat mengenai ruang lingkup dan fokus jurnal',
-        '#manager-dialog label[for="mf-whatsapp"]': 'HP / WhatsApp',
+        '#manager-dialog label[for="mf-whatsapp"]': 'HP/ Whatsapp',
         '#manager-dialog label[for="mf-email"]': 'Email',
-        '#manager-dialog label[for="mf-affiliation"]': 'Afiliasi / Institusi',
+        '#manager-dialog label[for="mf-affiliation"]': 'Afiliasi/Institusi',
         '#manager-dialog label[for="mf-field-of-study"]': 'Bidang Ilmu',
         '#manager-dialog label[for="mf-address"]': 'Alamat',
-        '#manager-dialog fieldset:nth-of-type(1) legend': 'Memiliki pengalaman sebagai editor atau reviewer',
-        '#manager-dialog fieldset:nth-of-type(2) legend': 'Daftar sebagai (boleh pilih lebih dari satu)',
-        '#manager-dialog fieldset:nth-of-type(3) legend': 'Daftar pada jurnal (boleh pilih lebih dari satu)',
-        '#manager-dialog label[for="mf-short-profile"]': 'Tuliskan profil singkat',
-        '#manager-dialog label[for="mf-photo"]': 'Unggah foto setengah badan untuk ditampilkan di situs jurnal Denpasar Institute (JPEG maks. 9 MB)',
+        '#manager-dialog fieldset:nth-of-type(1) legend': 'Memiliki Pengalaman sebagai Editor atau Reviewer',
+        '#manager-dialog fieldset:nth-of-type(2) legend': 'Daftar Sebagai (boleh pilih lebih dari satu)',
+        '#manager-dialog fieldset:nth-of-type(3) legend': 'Daftar pada Jurnal (boleh pilih lebih dari satu)',
+        '#manager-dialog label[for="mf-short-profile"]': 'Tuliskan Profil Singkat',
+        '#manager-dialog label[for="mf-photo"]': 'Unggah Foto Setengah Badan untuk dimuat di web Jurnal Denpasar Institute (JPEG Max. 9 MB)',
         '#manager-dialog #mf-photo + .field-hint': 'Format gambar (JPEG/PNG/WEBP), maksimal 9 MB.',
-        '#manager-dialog fieldset:nth-of-type(4) legend': 'Saya bersedia menjadi anggota tim editor dan/atau reviewer. Foto dan profil singkat saya boleh dicantumkan di situs Denpasar Institute.',
-        '#manager-dialog label[for="mf-statement"]': 'Unggah surat pernyataan',
+        '#manager-dialog fieldset:nth-of-type(4) legend': 'Saya bersedia menjadi anggota tim editors dan/atau reviewers. Foto & Profil singkat diri saya boleh dicantumkan di website Denpasar Institute.',
+        '#manager-dialog label[for="mf-statement"]': 'Unggah Surat Pernyataan',
+        '#manager-dialog label[for="mf-cv"]': 'Unggah CV',
         '#manager-dialog .manager-form-actions #cancel-manager-form': 'Batal',
-        '#manager-dialog .manager-form-actions button[type="submit"]': 'Kirim Pendaftaran',
-        '#reputable-dialog .manager-dialog-header .section-label': 'PUBLIKASI TERINDEKS',
+        '#manager-dialog .manager-form-actions button[type="submit"]': 'Daftar sebagai Pengelola',
         '#reputable-dialog-title': 'Form Reputable Journal',
         '#reputable-dialog .manager-dialog-subtitle': 'Ajukan data jurnal bereputasi untuk ditinjau dan ditampilkan oleh admin di portal.',
         '#reputable-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
@@ -400,109 +421,52 @@ const languageLabels = {
         '#reputable-dialog label[for="rj-issn"]': 'E-ISSN',
         '#reputable-dialog label[for="rj-publisher"]': 'Penerbit',
         '#reputable-dialog label[for="rj-email"]': 'Email Resmi',
-        '#reputable-dialog fieldset legend': 'Tautan pengindeks',
-        '#reputable-dialog label[for="rj-journal-url"]': 'Link jurnal (tombol Selengkapnya)',
-        '#reputable-dialog label[for="rj-ojs-url"]': 'Link current journal (tombol Kunjungi)',
-        '#reputable-dialog label[for="rj-cover"]': 'Unggah cover jurnal',
+        '#reputable-dialog fieldset legend': 'Link Pengindex',
+        '#reputable-dialog label[for="rj-journal-url"]': 'Link Jurnal (Button Selengkapnya)',
+        '#reputable-dialog label[for="rj-ojs-url"]': 'Link Current Jurnal (Button Kunjungi)',
+        '#reputable-dialog label[for="rj-cover"]': 'Unggah Cover Jurnal',
         '#reputable-dialog #rj-cover + .field-hint': 'Format gambar (JPEG/PNG/WEBP), maksimal 4 MB.',
-        '#reputable-dialog label[for="rj-description"]': 'Deskripsi jurnal',
+        '#reputable-dialog label[for="rj-description"]': 'Deskripsi Jurnal',
         '#reputable-dialog .manager-form-actions #cancel-reputable-form': 'Batal',
-        '#reputable-dialog .manager-form-actions button[type="submit"]': 'Kirim Pengajuan',
-        '#manager-dialog .manager-dialog-header .section-label': 'JURNAL MANAJEMEN',
-        '#manager-dialog-title': 'Form Pengelola Jurnal',
-        '#manager-dialog .manager-dialog-subtitle': 'Lengkapi data di bawah ini untuk mendaftar sebagai pengelola, editor, atau reviewer jurnal.',
-        '#manager-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
-        'label[for="mf-full-name"]': 'Nama Lengkap dengan Gelar',
-        'label[for="mf-whatsapp"]': 'HP/ Whatsapp',
-        'label[for="mf-email"]': 'E-MAIL',
-        'label[for="mf-affiliation"]': 'Afiliasi/Institusi',
-        'label[for="mf-field-of-study"]': 'Bidang Ilmu',
-        'label[for="mf-address"]': 'Alamat',
-        '#manager-dialog fieldset:nth-of-type(1) legend': 'Memiliki Pengalaman sebagai Editor atau Reviewer',
-        '#manager-dialog fieldset:nth-of-type(2) legend': 'Daftar Sebagai (boleh pilih lebih dari satu)',
-        '#manager-dialog fieldset:nth-of-type(3) legend': 'Daftar pada Jurnal (boleh pilih lebih dari satu)',
-        'label[for="mf-short-profile"]': 'Tuliskan Profil Singkat',
-        'label[for="mf-photo"]': 'Unggah Foto Setengah Badan untuk dimuat di web Jurnal Denpasar Institute (JPEG Max. 9 MB)',
-        '#manager-dialog #mf-photo + .field-hint': 'Format gambar (JPEG/PNG/WEBP), maksimal 9 MB.',
-        '#manager-dialog fieldset:nth-of-type(4) legend': 'Saya bersedia menjadi anggota tim editors dan/atau reviewers. Foto & Profil singkat diri saya boleh dicantumkan di website Denpasar Institute.',
-        'label[for="mf-statement"]': 'Unggah Surat Pernyataan',
-        'label[for="mf-cv"]': 'Unggah CV',
-        '#cancel-manager-form': 'Batal',
-        '#manager-dialog button[type="submit"]': 'Kirim Pendaftaran',
-        '#reputable-dialog .manager-dialog-header .section-label': 'PUBLIKASI TERINDEKS',
-        '#reputable-dialog-title': 'Form Reputable Journal',
-        '#reputable-dialog .manager-dialog-subtitle': 'Ajukan data jurnal bereputasi untuk ditinjau dan ditampilkan oleh admin di portal.',
-        '#reputable-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
-        '#rj-title-label': 'Nama Jurnal',
-        '#rj-code-label': 'Singkatan Jurnal',
-        '#rj-issn-label': 'E-ISSN',
-        '#rj-publisher-label': 'Penerbit',
-        '#rj-email-label': 'Email Resmi',
-        '#rj-indexing-legend': 'Link Pengindex',
-        '#rj-scopus-label': 'Scopus',
-        '#rj-sinta-label': 'SINTA',
-        '#rj-wos-label': 'Web of Science (WOS)',
-        '#rj-scholar-label': 'Google Scholar',
-        '#rj-garuda-label': 'Garuda',
-        '#rj-journal-url-label': 'Link Jurnal (Button Selengkapnya)',
-        '#rj-ojs-url-label': 'Link Current Jurnal (Button Kunjungi)',
-        '#rj-cover-label': 'Unggah Cover Jurnal',
-        '#rj-cover-hint': 'Format gambar (JPEG/PNG/WEBP), maksimal 4 MB.',
-        '#rj-description-label': 'Deskripsi Jurnal',
-        '#cancel-reputable-form': 'Batal',
-        '#reputable-dialog button[type="submit"]': 'Kirim Pengajuan',
+        '#reputable-dialog .manager-form-actions button[type="submit"]': 'Ajukan Jurnal',
     },
     en: {
         '.topbar > .site-container > div:last-child > a': 'Member Portal',
-        '.main-nav a[href="#beranda"]': 'Home',
-        '.main-nav a[href="#jurnal"]': 'Journals',
-        '.main-nav a[href="#croshiding"]': 'Proceedings',
-        '.main-nav a[href="#book-chapter"]': 'Book Chapter',
-        '.main-nav a[href="#reputable-journal"]': 'Reputable Journal',
-        '.main-nav a[href="#pengelola"]': 'Management',
         '.search-jump': 'Find a Journal',
-        '.hero-label': 'ACADEMIC PORTAL',
         '.hero-copy h1': 'E-Journal Denpasar Institute',
         '.hero-copy p': 'Official Denpasar Institute Scholarly Journal & Academic Publication Portal',
         '.hero-copy small': 'Managed by academics, researchers, and students across Indonesia.',
         '.hero-copy .button-white': 'Explore Journals',
         '.hero-copy .button-accent': 'Submit a Manuscript',
-        '.section-heading .section-label': 'PUBLICATION CATALOG',
         '.catalog .section-heading h2': 'Explore Journals',
         '.catalog .section-heading p': 'Discover scholarly publications in your field of interest.',
-        '.reputable-section .section-label': 'INDEXED PUBLICATIONS',
         '.reputable-section .section-heading h2': 'Reputable Journals',
         '.reputable-section .section-heading p': 'Explore nationally and internationally reputable journals.',
-        '.reputable-filters [data-reputable-filter="all"]': 'All Fields',
-        '.reputable-filters [data-reputable-filter="Pariwisata"]': 'Tourism',
-        '.reputable-filters [data-reputable-filter="Bahasa dan Sastra"]': 'Language & Literature',
-        '.reputable-filters [data-reputable-filter="Pendidikan"]': 'Education',
-        '#reputable-empty': 'No reputable journals match this filter yet.',
+        '#reputable-empty-text': 'No reputable journals match this filter yet.',
+        '#empty-reset-reputable': 'Show all journals',
+        '#empty-open-reputable': 'Submit a Journal',
         '.search-field input': 'Search journals by title, abbreviation, or ISSN...',
         '.category-row > strong': 'Category:',
         '[data-category="Semua Bidang"]': 'All Fields',
         '#reset-filters': 'Reset Filters',
-        '#empty-state': 'No journals match. Try another keyword or category.',
+        '#reset-reputable-filters': 'Reset Filters',
+        '#empty-state-text': 'No journals match your search or category.',
+        '#empty-reset-catalog': 'Show all journals',
         '#previous-page': '‹ Previous',
         '#next-page': 'Next ›',
-        '.team-section .section-label': 'JOURNAL MANAGEMENT',
         '.team-heading h2': 'Editorial Board & Reviewers',
         '.team-heading p': `Our professional editors and reviewers uphold scholarly publishing standards at ${document.querySelector('.brand strong')?.textContent || 'Denpasar Institute'}.`,
-        '.team-filters [data-role="all"]': `♙ All (${document.querySelectorAll('.person-card').length})`,
-        '.team-filters [data-role="Editor"]': `♙ Editors (${document.querySelectorAll('.person-card.is-editor').length})`,
-        '.team-filters [data-role="Reviewer"]': `♙ Reviewers (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
-        '#open-manager-form': '▣ MANAGER FORM',
-        '#open-reputable-form': '▣ SUBMIT A JOURNAL',
-        '#croshiding h2': 'Proceedings',
-        '#book-chapter h2': 'Book Chapters',
+        '.team-filters [data-role="all"]': `All (${document.querySelectorAll('.person-card').length})`,
+        '.team-filters [data-role="Editor"]': `Editors (${document.querySelectorAll('.person-card.is-editor').length})`,
+        '.team-filters [data-role="Reviewer"]': `Reviewers (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
+        '#open-manager-form': 'Apply as Manager',
+        '#open-reputable-form': 'Submit a Journal',
         '.footer-grid > div:nth-child(2) h3': 'Useful Links',
         '.footer-grid > div:nth-child(3) h3': 'Portal Navigation',
         '.footer-grid > div:first-child > p': 'The official scholarly journal portal managed by the Denpasar Institute Research and Human Resources Development Agency.',
         '.footer-grid > div:last-child > p': 'Professionally managed to advance research publication and knowledge dissemination.',
         '.copyright': `© ${new Date().getFullYear()} Denpasar Institute. All Rights Reserved.`,
-        '#detail-dialog .section-label': 'JOURNAL PROFILE',
         '.dialog-close': '×',
-        '#manager-dialog .manager-dialog-header .section-label': 'JOURNAL MANAGEMENT',
         '#manager-dialog-title': 'Journal Manager Application',
         '#manager-dialog .manager-dialog-subtitle': 'Complete the information below to apply as a journal manager, editor, or reviewer.',
         '#manager-dialog .manager-alert-error strong': 'Please review the following fields:',
@@ -537,9 +501,9 @@ const languageLabels = {
         '#manager-dialog #mf-photo + .field-hint': 'Image formats (JPEG/PNG/WEBP), up to 9 MB.',
         '#manager-dialog fieldset:nth-of-type(4) legend': 'I agree to join the editorial and/or reviewer team. My photo and short profile may be published on the Denpasar Institute website.',
         '#manager-dialog label[for="mf-statement"]': 'Upload Statement Letter',
+        '#manager-dialog label[for="mf-cv"]': 'Upload CV',
         '#manager-dialog .manager-form-actions #cancel-manager-form': 'Cancel',
-        '#manager-dialog .manager-form-actions button[type="submit"]': 'Submit Application',
-        '#reputable-dialog .manager-dialog-header .section-label': 'INDEXED PUBLICATIONS',
+        '#manager-dialog .manager-form-actions button[type="submit"]': 'Apply as Manager',
         '#reputable-dialog-title': 'Reputable Journal Form',
         '#reputable-dialog .manager-dialog-subtitle': 'Submit a reputable journal for review and publication on the portal.',
         '#reputable-dialog .manager-alert-error strong': 'Please review the following fields:',
@@ -555,7 +519,7 @@ const languageLabels = {
         '#reputable-dialog #rj-cover + .field-hint': 'Image formats (JPEG/PNG/WEBP), up to 4 MB.',
         '#reputable-dialog label[for="rj-description"]': 'Journal Description',
         '#reputable-dialog .manager-form-actions #cancel-reputable-form': 'Cancel',
-        '#reputable-dialog .manager-form-actions button[type="submit"]': 'Submit Journal',
+        '#reputable-dialog .manager-form-actions button[type="submit"]': 'Submit a Journal',
     },
 };
 function applyLanguage(language) {
@@ -630,6 +594,7 @@ function applyLanguage(language) {
     document.querySelectorAll('[data-detail-title]').forEach((button) => {
         button.dataset.detailCategoryDisplay = language === 'en' ? translateCategory(button.dataset.detailCategory) : button.dataset.detailCategory;
     });
+    translateNavLinks(language);
     if (search) renderCatalog();
     if (reputableSearch) renderReputableCatalog();
 }

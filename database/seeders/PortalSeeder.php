@@ -25,20 +25,31 @@ class PortalSeeder extends Seeder
         $categories = collect(['Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains', 'Pariwisata', 'Bahasa dan Sastra', 'Pendidikan'])
             ->mapWithKeys(fn (string $name, int $index): array => [$name => Category::firstOrCreate(['name' => $name], ['sort_order' => $index])->id]);
         foreach ([
-            ['JSET', 'Jurnal SDM dan Ekonomi Terapan', 'Ekonomi & Bisnis'],
-            ['JPTP', 'Jurnal Pendidikan dan Teknologi Pembelajaran', 'Pendidikan'],
-            ['JSEA', 'Jurnal Sains Ekonomi dan Akuntansi', 'Ekonomi & Bisnis'],
-            ['JSPP', 'Jurnal Sains Pariwisata dan Perhotelan', 'Pariwisata'],
-            ['JUNEK', 'Jurnal Neraca Keadilan', 'Ilmu Hukum'],
-            ['JASINTEK', 'Jurnal Aplikasi dan Inovasi IPTEK', 'Teknik & Sains'],
-            ['JSDKA', 'Jurnal Sains Data dan Kecerdasan Artifisial', 'Teknik & Sains'],
-            ['JKTSA', 'Journal of Komputasi Terapan dan Sistem Aplikasi', 'Teknik & Sains'],
-            ['JHPSM', 'Journal of Health Promotion and Service Management', 'Kedokteran & Kesehatan'],
-            ['JCDDC', 'Journal of Creative Design and Digital Communication', 'Ilmu Hukum'],
-            ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Bahasa dan Sastra'],
-            ['IJAS', 'International Journal of Art and Socio-Cultural Studies', 'Sosial & Politik'],
-        ] as $index => [$code, $title, $category]) {
-            Journal::firstOrCreate(['code' => $code], ['title' => $title, 'category_id' => $categories[$category], 'description' => $title.' merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.', 'sort_order' => $index]);
+            ['JSET', 'Jurnal SDM dan Ekonomi Terapan', 'Ekonomi & Bisnis', '2999-0004', 'jset@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/JSET', 'https://ejournal.denpasarinstitute.com/index.php/JSET/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JPTP', 'Jurnal Pendidikan dan Teknologi Pembelajaran', 'Pendidikan', '2999-0005', 'jptp@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/jptp', 'https://ejournal.denpasarinstitute.com/index.php/jptp/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JSEA', 'Jurnal Sains Ekonomi dan Akuntansi', 'Ekonomi & Bisnis', '2999-0002', 'latifabagroup@gmail.com', 'https://ejournal.denpasarinstitute.com/index.php/jsea', 'https://ejournal.denpasarinstitute.com/index.php/jsea/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JSPP', 'Jurnal Sains Pariwisata dan Perhotelan', 'Pariwisata', '3032-7938', 'jspp@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/jspp', 'https://ejournal.denpasarinstitute.com/index.php/jspp/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JUNEK', 'Jurnal Neraca Keadilan', 'Ilmu Hukum', '2999-0007', 'jnk@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/JNK', 'https://ejournal.denpasarinstitute.com/index.php/JNK/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JASINTEK', 'Jurnal Aplikasi dan Inovasi IPTEK', 'Teknik & Sains', '2721-1061', 'jasintek@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/JASINTEK', 'https://ejournal.denpasarinstitute.com/index.php/JASINTEK/issue/current', ['sinta' => 'https://sinta.kemdiktisaintek.go.id/journals/profile/9448', 'garuda' => 'https://garuda.kemdiktisaintek.go.id/journal/view/18105', 'google_scholar' => 'https://scholar.google.com/citations?user=f0i654oAAAAJ&hl=en']],
+            ['JSDKA', 'Jurnal Sains Data dan Kecerdasan Artifisial', 'Teknik & Sains', '2999-0008', 'jsdka@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/jsdka', 'https://ejournal.denpasarinstitute.com/index.php/jsdka/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JKTSA', 'Journal of Komputasi Terapan dan Sistem Aplikasi', 'Teknik & Sains', '2999-0006', 'jksta@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/JKSTA', 'https://ejournal.denpasarinstitute.com/index.php/JKSTA/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JHPSM', 'Journal of Health Promotion and Service Management', 'Kedokteran & Kesehatan', '2999-0003', 'jhpsm@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/JHPSM', 'https://ejournal.denpasarinstitute.com/index.php/JHPSM/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['JCDDC', 'Journal of Creative Design and Digital Communication', 'Ilmu Hukum', '2999-0009', 'jcddc@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/jcddc', 'https://ejournal.denpasarinstitute.com/index.php/jcddc/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'google_scholar' => 'https://scholar.google.com/']],
+            ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Bahasa dan Sastra', '2721-8880', 'ijolida@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/IJOLIDA', 'https://ejournal.denpasarinstitute.com/index.php/IJOLIDA/issue/current', ['sinta' => 'https://sinta.kemdiktisaintek.go.id/journals/profile/8830', 'garuda' => 'https://garuda.kemdiktisaintek.go.id/journal/view/18123', 'google_scholar' => 'https://scholar.google.com/citations?user=aXYg8vkAAAAJ&hl=en']],
+            ['IJAS', 'International Journal of Art and Socio-Cultural Studies', 'Sosial & Politik', '2999-0001', 'ijas@denpasarinstitute.com', 'https://ejournal.denpasarinstitute.com/index.php/IJAS', 'https://ejournal.denpasarinstitute.com/index.php/IJAS/issue/current', ['google_scholar' => 'https://scholar.google.com/citations?user=NG5yIq0AAAAJ&hl=id', 'garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/']],
+        ] as $index => [$code, $title, $category, $issn, $officialEmail, $journalUrl, $ojsUrl, $indexingLinks]) {
+            Journal::firstOrCreate(['code' => $code], [
+                'title' => $title,
+                'category_id' => $categories[$category],
+                'description' => $title.' merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
+                'issn' => $issn,
+                'publisher' => 'Denpasar Institute',
+                'official_email' => $officialEmail,
+                'journal_url' => $journalUrl,
+                'ojs_url' => $ojsUrl,
+                'indexing_links' => $indexingLinks,
+                'sort_order' => $index,
+            ]);
         }
         Journal::where('code', 'JCDDC')->update(['category_id' => $categories['Ilmu Hukum']]);
         Category::where('name', 'Lain-lain')->delete();

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Journal;
+use App\Models\PortalLink;
 use Database\Seeders\PortalSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -19,13 +20,17 @@ class ReputableJournalFormTest extends TestCase
         $this->seed(PortalSeeder::class);
     }
 
-    public function test_home_page_renders_reputable_journal_modal_form(): void
+    public function test_reputable_journals_page_renders_reputable_journal_modal_form(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('reputable-journals.index'));
 
         $response->assertOk()
             ->assertSee('id="open-reputable-form"', false)
             ->assertSee('id="reputable-dialog"', false)
+            ->assertSee('id="empty-reset-reputable"', false)
+            ->assertSee('Ajukan Jurnal')
+            ->assertDontSee('PUBLIKASI TERINDEKS')
+            ->assertDontSee('↗')
             ->assertSee('Nama Jurnal')
             ->assertSee('Singkatan Jurnal')
             ->assertSee('E-ISSN')
@@ -61,7 +66,7 @@ class ReputableJournalFormTest extends TestCase
             'description' => 'Jurnal bereputasi internasional di bidang pariwisata berkelanjutan.',
         ]);
 
-        $response->assertRedirect(route('home').'#reputable-journal')
+        $response->assertRedirect(route('reputable-journals.index'))
             ->assertSessionHas('reputable_success');
 
         $journal = Journal::where('code', 'IJST')->firstOrFail();
@@ -82,10 +87,32 @@ class ReputableJournalFormTest extends TestCase
         Storage::disk('public')->assertExists($journal->cover);
 
         // Pending review: must not appear publicly until admin publishes it
-        $this->get('/')->assertDontSee('International Journal of Sustainable Tourism');
+        $this->get(route('reputable-journals.index'))->assertDontSee('International Journal of Sustainable Tourism');
 
         $journal->update(['is_published' => true]);
-        $this->get('/')->assertSee('International Journal of Sustainable Tourism');
+        $this->get(route('reputable-journals.index'))->assertSee('International Journal of Sustainable Tourism');
+    }
+
+    public function test_navigation_links_route_reputable_jurnal_to_dedicated_page_and_preserve_home_anchors(): void
+    {
+        PortalLink::where('placement', 'header')
+            ->where('label', 'Reputable Journal')
+            ->update(['label' => 'Reputable Jurnal', 'url' => '#jurnal']);
+
+        $reputableUrl = route('reputable-journals.index');
+        $homeUrl = route('home');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<a href="#beranda" class="">Beranda</a>', false)
+            ->assertSee('<a href="'.$reputableUrl.'" class="">Reputable Jurnal</a>', false);
+
+        $this->get(route('reputable-journals.index'))
+            ->assertOk()
+            ->assertSee('<a href="'.$homeUrl.'" class="">Beranda</a>', false)
+            ->assertSee('<a href="'.$homeUrl.'#jurnal" class="">Jurnal</a>', false)
+            ->assertSee('<a href="'.$homeUrl.'#pengelola" class="">Manajemen</a>', false)
+            ->assertSee('<a href="'.$reputableUrl.'" class="active">Reputable Jurnal</a>', false);
     }
 
     public function test_reputable_journal_form_validates_required_unique_and_url_fields(): void
