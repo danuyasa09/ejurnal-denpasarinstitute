@@ -22,7 +22,7 @@ class PortalSeeder extends Seeder
             'footer_description' => 'Portal Jurnal Ilmiah resmi dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute',
             'footer_note' => 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',
         ])->update(['email' => 'ejournal@denpasarinstitute.com']);
-        $categories = collect(['Lain-lain', 'Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains', 'Pariwisata', 'Bahasa dan Sastra', 'Pendidikan'])
+        $categories = collect(['Ekonomi & Bisnis', 'Ilmu Hukum', 'Sosial & Politik', 'Kedokteran & Kesehatan', 'Teknik & Sains', 'Pariwisata', 'Bahasa dan Sastra', 'Pendidikan'])
             ->mapWithKeys(fn (string $name, int $index): array => [$name => Category::firstOrCreate(['name' => $name], ['sort_order' => $index])->id]);
         foreach ([
             ['JSET', 'Jurnal SDM dan Ekonomi Terapan', 'Ekonomi & Bisnis'],
@@ -34,12 +34,14 @@ class PortalSeeder extends Seeder
             ['JSDKA', 'Jurnal Sains Data dan Kecerdasan Artifisial', 'Teknik & Sains'],
             ['JKTSA', 'Journal of Komputasi Terapan dan Sistem Aplikasi', 'Teknik & Sains'],
             ['JHPSM', 'Journal of Health Promotion and Service Management', 'Kedokteran & Kesehatan'],
-            ['JCDDC', 'Journal of Creative Design and Digital Communication', 'Lain-lain'],
+            ['JCDDC', 'Journal of Creative Design and Digital Communication', 'Ilmu Hukum'],
             ['IJOLIDA', 'International Journal of Linguistics and Discourse Analytics', 'Bahasa dan Sastra'],
             ['IJAS', 'International Journal of Art and Socio-Cultural Studies', 'Sosial & Politik'],
         ] as $index => [$code, $title, $category]) {
             Journal::firstOrCreate(['code' => $code], ['title' => $title, 'category_id' => $categories[$category], 'description' => $title.' merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.', 'sort_order' => $index]);
         }
+        Journal::where('code', 'JCDDC')->update(['category_id' => $categories['Ilmu Hukum']]);
+        Category::where('name', 'Lain-lain')->delete();
         foreach ([
             ['IW', 'I Nyoman Cahyadi Wijaya', 'Politeknik Negeri Bali', 'JSPP', 'Editor'],
             ['DF', 'Daeng Sani Ferdiansyah', 'Institut Agama Islam Hamzanwadi NW Pancor', 'JSPP', 'Editor'],
@@ -62,13 +64,13 @@ class PortalSeeder extends Seeder
             TeamMember::firstOrCreate(['name' => $name], compact('initials', 'institution', 'journals', 'role') + ['sort_order' => $index]);
         }
         foreach ([
-            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Croshiding' => '#croshiding', 'Book Chapter' => '#book-chapter', 'Reputable Journal' => '#reputable-journal', 'Manajemen' => '#pengelola'],
+            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Croshiding' => '#croshiding', 'Book Chapter' => '#book-chapter', 'Reputable Journal' => '/reputable-journals', 'Manajemen' => '#pengelola'],
             'footer_important' => ['Denpasar Institute' => '#kontak', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Konsultan' => '#kontak', 'Bursa SDM' => '#kontak', 'GRCS Club' => '#kontak', 'Event' => '#kontak', 'Kontak Kami' => '#kontak'],
             'footer_navigation' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Portal Anggota' => '#kontak'],
         ] as $placement => $links) {
             $index = 0;
             foreach ($links as $label => $url) {
-                PortalLink::updateOrCreate(compact('placement', 'label'), ['url' => $url, 'sort_order' => $index++]);
+                PortalLink::updateOrCreate(compact('placement', 'label'), ['url' => $url, 'sort_order' => $index++, 'is_published' => true]);
             }
         }
         PortalLink::where('placement', 'header')->whereIn('label', ['Daftar Jurnal', 'Crashiding', 'Jurnal Manajemen', 'Reputable Jurnal'])->delete();

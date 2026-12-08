@@ -89,7 +89,8 @@ class PortalBackofficeTest extends TestCase
             'is_published' => true,
         ])->assertHasNoActionErrors();
         $this->assertDatabaseHas('journals', ['code' => 'JPB', 'is_reputable' => true, 'publisher' => 'Denpasar Institute Press']);
-        $this->get('/')->assertSee('Jurnal Pariwisata Bereputasi')->assertSee('Scopus')->assertSee('journal@example.org');
+        $this->get('/reputable-journals')->assertSee('Jurnal Pariwisata Bereputasi')->assertSee('Scopus')->assertSee('journal@example.org')->assertSee('reputable-search');
+        $this->get('/')->assertDontSee('class="reputable-page"');
     }
 
     public function test_unsafe_ojs_and_navigation_urls_are_rejected(): void

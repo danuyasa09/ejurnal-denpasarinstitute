@@ -38,7 +38,7 @@ class ReputableJournalController extends Controller
             'is_published' => false,
         ]);
 
-        return redirect(route('home').'#reputable-journal')
+        return redirect()->route('reputable-journals.index')
             ->with('reputable_success', 'Pengajuan Reputable Journal berhasil dikirim dan menunggu peninjauan admin.');
     }
 }
