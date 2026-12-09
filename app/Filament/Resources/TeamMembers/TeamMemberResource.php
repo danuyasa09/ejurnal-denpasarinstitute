@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\TeamMembers;
 
-use App\Filament\Resources\TeamMembers\Pages\ManageTeamMembers;
+use App\Filament\Resources\TeamMembers\Pages\CreateTeamMember;
+use App\Filament\Resources\TeamMembers\Pages\EditTeamMember;
+use App\Filament\Resources\TeamMembers\Pages\ListTeamMembers;
 use App\Models\TeamMember;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -14,6 +16,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -33,15 +36,25 @@ class TeamMemberResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('name')->label('Nama')->required()->maxLength(255),
-                TextInput::make('initials')->label('Inisial')->required()->maxLength(4),
-                TextInput::make('institution')->label('Institusi')->required()->maxLength(255),
-                TextInput::make('journals')->label('Jurnal yang dikelola')->maxLength(255),
-                Select::make('role')->label('Peran')->options(['Editor' => 'Editor', 'Reviewer' => 'Reviewer'])->required(),
-                FileUpload::make('photo')->label('Foto')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('team')->visibility('public'),
-                TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
-                Toggle::make('is_published')->label('Tampilkan di portal')->default(true),
+                Section::make('Profil Editor / Reviewer')
+                    ->description('Identitas, peran, dan daftar jurnal yang dikelola.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')->label('Nama')->required()->maxLength(255),
+                        TextInput::make('initials')->label('Inisial')->required()->maxLength(4),
+                        Select::make('role')->label('Peran')->options(['Editor' => 'Editor', 'Reviewer' => 'Reviewer'])->required(),
+                        TextInput::make('institution')->label('Institusi')->required()->maxLength(255),
+                        TextInput::make('journals')->label('Jurnal yang dikelola')->maxLength(255)->columnSpanFull(),
+                    ]),
+                Section::make('Foto & Pengaturan Tampil')
+                    ->columns(2)
+                    ->schema([
+                        FileUpload::make('photo')->label('Foto')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('team')->visibility('public')->columnSpanFull(),
+                        TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
+                        Toggle::make('is_published')->label('Tampilkan di portal')->default(true),
+                    ]),
             ]);
     }
 
@@ -71,7 +84,9 @@ class TeamMemberResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManageTeamMembers::route('/'),
+            'index' => ListTeamMembers::route('/'),
+            'create' => CreateTeamMember::route('/create'),
+            'edit' => EditTeamMember::route('/{record}/edit'),
         ];
     }
 }

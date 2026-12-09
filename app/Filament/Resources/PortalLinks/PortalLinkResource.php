@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\PortalLinks;
 
-use App\Filament\Resources\PortalLinks\Pages\ManagePortalLinks;
+use App\Filament\Resources\PortalLinks\Pages\CreatePortalLink;
+use App\Filament\Resources\PortalLinks\Pages\EditPortalLink;
+use App\Filament\Resources\PortalLinks\Pages\ListPortalLinks;
 use App\Models\PortalLink;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -13,6 +15,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -32,12 +35,17 @@ class PortalLinkResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('label')->label('Teks tautan')->required()->maxLength(255),
-                TextInput::make('url')->label('URL atau anchor')->required()->maxLength(2048)->rules(['regex:~^(https?://[^\s]+|#[a-zA-Z][a-zA-Z0-9_-]*)$~'])->helperText('Gunakan https:// atau anchor seperti #jurnal.'),
-                Select::make('placement')->label('Posisi')->options(['header' => 'Navigasi utama', 'footer_important' => 'Footer: Tautan Penting', 'footer_navigation' => 'Footer: Navigasi Portal', 'social' => 'Media sosial'])->required(),
-                TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
-                Toggle::make('is_published')->label('Tampilkan')->default(true),
+                Section::make('Detail Tautan Navigasi')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('label')->label('Teks tautan')->required()->maxLength(255),
+                        Select::make('placement')->label('Posisi')->options(['header' => 'Navigasi utama', 'footer_important' => 'Footer: Tautan Penting', 'footer_navigation' => 'Footer: Navigasi Portal', 'social' => 'Media sosial'])->required(),
+                        TextInput::make('url')->label('URL atau anchor')->required()->maxLength(2048)->rules(['regex:~^(https?://[^\s]+|#[a-zA-Z][a-zA-Z0-9_-]*)$~'])->helperText('Gunakan https:// atau anchor seperti #jurnal.')->columnSpanFull(),
+                        TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
+                        Toggle::make('is_published')->label('Tampilkan')->default(true),
+                    ]),
             ]);
     }
 
@@ -67,7 +75,9 @@ class PortalLinkResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManagePortalLinks::route('/'),
+            'index' => ListPortalLinks::route('/'),
+            'create' => CreatePortalLink::route('/create'),
+            'edit' => EditPortalLink::route('/{record}/edit'),
         ];
     }
 }

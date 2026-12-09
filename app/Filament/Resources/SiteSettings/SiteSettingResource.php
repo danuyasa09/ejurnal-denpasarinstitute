@@ -2,21 +2,16 @@
 
 namespace App\Filament\Resources\SiteSettings;
 
-use App\Filament\Resources\SiteSettings\Pages\ManageSiteSettings;
+use App\Filament\Resources\SiteSettings\Pages\EditSiteSetting;
 use App\Models\SiteSetting;
 use BackedEnum;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSettingResource extends Resource
@@ -47,49 +42,63 @@ class SiteSettingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('site_name')->label('Nama institusi')->required()->maxLength(255),
-                TextInput::make('tagline')->label('Tagline')->required()->maxLength(255),
-                TextInput::make('hero_title')->label('Judul banner')->required()->maxLength(255),
-                TextInput::make('hero_subtitle')->label('Subjudul banner')->required()->maxLength(255),
-                TextInput::make('hero_note')->label('Catatan banner')->required()->maxLength(255),
-                FileUpload::make('logo')->label('Logo')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('branding')->visibility('public'),
-                FileUpload::make('banner')->label('Foto banner')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)->disk('public')->directory('branding')->visibility('public'),
-                TextInput::make('email')->label('Email')->email()->required()->maxLength(255),
-                TextInput::make('location')->label('Lokasi')->required()->maxLength(255),
-                Textarea::make('footer_description')->label('Deskripsi footer')->required()->maxLength(5000),
-                Textarea::make('footer_note')->label('Catatan footer')->required()->maxLength(5000),
-                TextInput::make('submission_url')->label('URL Kirim Naskah')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('member_url')->label('URL Portal Anggota')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('manager_url')->label('URL Form Pengelola')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-            ]);
-    }
-
-    public static function table(Table $table): Table
-    {
-        return $table
-            ->columns([
-                TextColumn::make('site_name')->label('Portal'),
-                TextColumn::make('email')->label('Email'),
-            ])
-            ->filters([
-                //
-            ])
-            ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                Section::make('Identitas Institusi & Branding')
+                    ->description('Nama portal, logo utama, dan foto banner bawaan.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('site_name')->label('Nama institusi')->required()->maxLength(255),
+                        TextInput::make('tagline')->label('Tagline')->required()->maxLength(255),
+                        FileUpload::make('logo')->label('Logo')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('branding')->visibility('public'),
+                        FileUpload::make('banner')->label('Foto banner utama')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)->disk('public')->directory('branding')->visibility('public')->helperText('Digunakan jika galeri slider hero belum diisi.'),
+                    ]),
+                Section::make('Teks & Slider Banner Utama (Hero)')
+                    ->description('Judul, subjudul, catatan, dan daftar gambar slider pada hero section.')
+                    ->columns(1)
+                    ->schema([
+                        TextInput::make('hero_title')->label('Judul banner')->required()->maxLength(255),
+                        TextInput::make('hero_subtitle')->label('Subjudul banner')->required()->maxLength(255),
+                        TextInput::make('hero_note')->label('Catatan banner')->required()->maxLength(255),
+                        FileUpload::make('hero_slides')
+                            ->label('Gambar slider hero')
+                            ->multiple()
+                            ->reorderable()
+                            ->appendFiles()
+                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxFiles(10)
+                            ->maxSize(8192)
+                            ->disk('public')
+                            ->directory('branding/hero-slides')
+                            ->visibility('public')
+                            ->panelLayout('grid')
+                            ->helperText('Unggah beberapa gambar untuk slider latar hero (maksimal 10 gambar). Urutan dapat digeser; jika diisi, gambar-gambar ini menggantikan slider bawaan.'),
+                    ]),
+                Section::make('Kontak & Tautan Portal')
+                    ->description('Alamat kontak institusi dan tautan tombol aksi portal.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('email')->label('Email')->email()->required()->maxLength(255),
+                        TextInput::make('location')->label('Lokasi')->required()->maxLength(255),
+                        TextInput::make('submission_url')->label('URL Kirim Naskah')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('member_url')->label('URL Portal Anggota')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('manager_url')->label('URL Form Pengelola')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->columnSpanFull(),
+                    ]),
+                Section::make('Konten Footer')
+                    ->description('Deskripsi singkat dan catatan hak cipta pada bagian bawah halaman.')
+                    ->columns(1)
+                    ->schema([
+                        Textarea::make('footer_description')->label('Deskripsi footer')->required()->rows(3)->maxLength(5000),
+                        Textarea::make('footer_note')->label('Catatan footer')->required()->rows(3)->maxLength(5000),
+                    ]),
             ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => ManageSiteSettings::route('/'),
+            'index' => EditSiteSetting::route('/'),
         ];
     }
 }

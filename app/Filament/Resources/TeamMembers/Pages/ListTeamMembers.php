@@ -4,9 +4,9 @@ namespace App\Filament\Resources\TeamMembers\Pages;
 
 use App\Filament\Resources\TeamMembers\TeamMemberResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageTeamMembers extends ManageRecords
+class ListTeamMembers extends ListRecords
 {
     protected static string $resource = TeamMemberResource::class;
 

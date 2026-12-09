@@ -25,6 +25,17 @@ class PortalLink extends Model
     }
 
     /**
+     * Determine whether this link targets the journal management team section.
+     */
+    public function isManagementLink(): bool
+    {
+        $normalizedLabel = mb_strtolower(trim($this->label));
+
+        return in_array($normalizedLabel, ['jurnal manajemen', 'manajemen'], true)
+            || $this->url === '#pengelola';
+    }
+
+    /**
      * Resolve the destination URL for header and footer navigation links.
      */
     public function resolveNavigationUrl(bool $isReputablePage = false): string

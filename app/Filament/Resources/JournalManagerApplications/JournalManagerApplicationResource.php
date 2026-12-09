@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\JournalManagerApplications;
 
-use App\Filament\Resources\JournalManagerApplications\Pages\ManageJournalManagerApplications;
+use App\Filament\Resources\JournalManagerApplications\Pages\EditJournalManagerApplication;
+use App\Filament\Resources\JournalManagerApplications\Pages\ListJournalManagerApplications;
+use App\Filament\Resources\JournalManagerApplications\Pages\ViewJournalManagerApplication;
 use App\Models\JournalManagerApplication;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -18,6 +20,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -43,44 +46,60 @@ class JournalManagerApplicationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('full_name')->label('Nama Lengkap dengan Gelar')->required()->maxLength(255),
-                TextInput::make('whatsapp')->label('HP/ Whatsapp')->required()->maxLength(50),
-                TextInput::make('affiliation')->label('Afiliasi/Institusi')->maxLength(255),
-                TextInput::make('email')->label('E-MAIL')->email()->maxLength(255),
-                Textarea::make('address')->label('Alamat')->maxLength(1000)->columnSpanFull(),
-                TextInput::make('field_of_study')->label('Bidang Ilmu')->maxLength(255),
-                Toggle::make('has_editorial_experience')->label('Pengalaman Editor / Reviewer'),
-                CheckboxList::make('roles')
-                    ->label('Daftar Sebagai')
-                    ->options(array_combine(JournalManagerApplication::ROLE_OPTIONS, JournalManagerApplication::ROLE_OPTIONS))
+                Section::make('Data Diri & Kontak')
                     ->columns(2)
-                    ->columnSpanFull(),
-                TagsInput::make('journals')->label('Daftar pada Jurnal')->columnSpanFull(),
-                Textarea::make('short_profile')->label('Profil Singkat')->maxLength(5000)->columnSpanFull(),
-                FileUpload::make('photo_path')
-                    ->label('Foto Setengah Badan')
-                    ->disk('local')
-                    ->directory('manager-applications/photos')
-                    ->downloadable()
-                    ->openable(),
-                TextInput::make('orcid_id')->label('ORCID ID')->maxLength(100),
-                TextInput::make('sinta_id')->label('SINTA ID')->maxLength(100),
-                TextInput::make('scopus_id')->label('SCOPUS ID')->maxLength(100),
-                TextInput::make('google_scholar_id')->label('Google Scholar ID')->maxLength(100),
-                Toggle::make('willing_to_be_listed')->label('Bersedia dicantumkan di website')->required(),
-                FileUpload::make('statement_letter_path')
-                    ->label('Surat Pernyataan')
-                    ->disk('local')
-                    ->directory('manager-applications/statement-letters')
-                    ->downloadable()
-                    ->openable(),
-                FileUpload::make('cv_path')
-                    ->label('CV')
-                    ->disk('local')
-                    ->directory('manager-applications/cvs')
-                    ->downloadable()
-                    ->openable(),
+                    ->schema([
+                        TextInput::make('full_name')->label('Nama Lengkap dengan Gelar')->required()->maxLength(255),
+                        TextInput::make('whatsapp')->label('HP/ Whatsapp')->required()->maxLength(50),
+                        TextInput::make('affiliation')->label('Afiliasi/Institusi')->maxLength(255),
+                        TextInput::make('email')->label('E-MAIL')->email()->maxLength(255),
+                        TextInput::make('field_of_study')->label('Bidang Ilmu')->maxLength(255)->columnSpanFull(),
+                        Textarea::make('address')->label('Alamat')->rows(3)->maxLength(1000)->columnSpanFull(),
+                    ]),
+                Section::make('Peran & Jurnal Pilihan')
+                    ->columns(1)
+                    ->schema([
+                        Toggle::make('has_editorial_experience')->label('Pengalaman Editor / Reviewer'),
+                        CheckboxList::make('roles')
+                            ->label('Daftar Sebagai')
+                            ->options(array_combine(JournalManagerApplication::ROLE_OPTIONS, JournalManagerApplication::ROLE_OPTIONS))
+                            ->columns(2),
+                        TagsInput::make('journals')->label('Daftar pada Jurnal'),
+                        Textarea::make('short_profile')->label('Profil Singkat')->rows(4)->maxLength(5000),
+                        Toggle::make('willing_to_be_listed')->label('Bersedia dicantumkan di website')->required(),
+                    ]),
+                Section::make('ID Akademik & Pengindex')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('orcid_id')->label('ORCID ID')->maxLength(100),
+                        TextInput::make('sinta_id')->label('SINTA ID')->maxLength(100),
+                        TextInput::make('scopus_id')->label('SCOPUS ID')->maxLength(100),
+                        TextInput::make('google_scholar_id')->label('Google Scholar ID')->maxLength(100),
+                    ]),
+                Section::make('Berkas Unggahan')
+                    ->columns(3)
+                    ->schema([
+                        FileUpload::make('photo_path')
+                            ->label('Foto Setengah Badan')
+                            ->disk('local')
+                            ->directory('manager-applications/photos')
+                            ->downloadable()
+                            ->openable(),
+                        FileUpload::make('statement_letter_path')
+                            ->label('Surat Pernyataan')
+                            ->disk('local')
+                            ->directory('manager-applications/statement-letters')
+                            ->downloadable()
+                            ->openable(),
+                        FileUpload::make('cv_path')
+                            ->label('CV')
+                            ->disk('local')
+                            ->directory('manager-applications/cvs')
+                            ->downloadable()
+                            ->openable(),
+                    ]),
             ]);
     }
 
@@ -130,7 +149,9 @@ class JournalManagerApplicationResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManageJournalManagerApplications::route('/'),
+            'index' => ListJournalManagerApplications::route('/'),
+            'view' => ViewJournalManagerApplication::route('/{record}'),
+            'edit' => EditJournalManagerApplication::route('/{record}/edit'),
         ];
     }
 }

@@ -2,18 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Journals\Pages\ManageJournals;
-use App\Filament\Resources\PortalLinks\Pages\ManagePortalLinks;
-use App\Filament\Resources\SiteSettings\Pages\ManageSiteSettings;
+use App\Filament\Resources\Journals\Pages\CreateJournal;
+use App\Filament\Resources\Journals\Pages\EditJournal;
+use App\Filament\Resources\Journals\Pages\ListJournals;
+use App\Filament\Resources\PortalLinks\Pages\CreatePortalLink;
+use App\Filament\Resources\SiteSettings\Pages\EditSiteSetting;
 use App\Filament\Resources\SiteSettings\SiteSettingResource;
 use App\Models\Category;
 use App\Models\Journal;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\PortalSeeder;
-use Filament\Actions\CreateAction;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -53,7 +56,21 @@ class PortalBackofficeTest extends TestCase
     public function test_administrator_can_open_all_management_pages(): void
     {
         $this->actingAs($this->administrator());
-        foreach (['', '/journals', '/categories', '/team-members', '/site-settings', '/portal-links'] as $path) {
+        $journal = Journal::where('code', 'IJOLIDA')->firstOrFail();
+
+        foreach ([
+            '',
+            '/journals',
+            '/journals/create',
+            "/journals/{$journal->id}/edit",
+            '/categories',
+            '/categories/create',
+            '/team-members',
+            '/team-members/create',
+            '/site-settings',
+            '/portal-links',
+            '/portal-links/create',
+        ] as $path) {
             $this->get('/admin'.$path)->assertOk();
         }
     }
@@ -61,10 +78,17 @@ class PortalBackofficeTest extends TestCase
     public function test_administrator_can_create_journal_and_it_appears_on_public_page(): void
     {
         $this->actingAs($this->administrator());
-        Livewire::test(ManageJournals::class)->callAction(CreateAction::class, data: [
-            'title' => 'Jurnal Riset Baru', 'code' => 'JRB', 'description' => 'Deskripsi penelitian baru.',
-            'ojs_url' => 'https://example.org/jrb', 'sort_order' => 20, 'is_published' => true,
-        ])->assertHasNoActionErrors();
+        Livewire::test(CreateJournal::class)
+            ->fillForm([
+                'title' => 'Jurnal Riset Baru',
+                'code' => 'JRB',
+                'description' => 'Deskripsi penelitian baru.',
+                'ojs_url' => 'https://example.org/jrb',
+                'sort_order' => 20,
+                'is_published' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
         $this->assertDatabaseHas('journals', ['code' => 'JRB', 'title' => 'Jurnal Riset Baru']);
         $this->get('/')->assertSee('Jurnal Riset Baru')->assertSee('https://example.org/jrb');
     }
@@ -73,36 +97,60 @@ class PortalBackofficeTest extends TestCase
     {
         $this->actingAs($this->administrator());
         $category = Category::where('name', 'Pariwisata')->firstOrFail();
-        Livewire::test(ManageJournals::class)->callAction(CreateAction::class, data: [
-            'title' => 'Jurnal Pariwisata Bereputasi',
-            'code' => 'JPB',
-            'category_id' => $category->id,
-            'issn' => '1234-5678',
-            'publisher' => 'Denpasar Institute Press',
-            'official_email' => 'journal@example.org',
-            'indexing_links' => ['scopus' => 'https://scopus.example.org/journal'],
-            'journal_url' => 'https://example.org/journal-info',
-            'description' => 'Publikasi penelitian pariwisata.',
-            'ojs_url' => 'https://example.org/current',
-            'is_reputable' => true,
-            'sort_order' => 20,
-            'is_published' => true,
-        ])->assertHasNoActionErrors();
-        $this->assertDatabaseHas('journals', ['code' => 'JPB', 'is_reputable' => true, 'publisher' => 'Denpasar Institute Press']);
-        $this->get('/reputable-journals')->assertSee('Jurnal Pariwisata Bereputasi')->assertSee('Scopus')->assertSee('journal@example.org')->assertSee('reputable-search');
+        Livewire::test(CreateJournal::class)
+            ->fillForm([
+                'title' => 'Jurnal Pariwisata Bereputasi',
+                'code' => 'JPB',
+                'category_id' => $category->id,
+                'issn' => '1234-5678',
+                'is_reputable' => true,
+                'publisher' => 'Denpasar Institute Press',
+                'official_email' => 'journal@example.org',
+                'indexing_links' => ['scopus' => 'https://scopus.example.org/journal'],
+                'journal_url' => 'https://example.org/journal-info',
+                'description' => 'Publikasi penelitian pariwisata.',
+                'ojs_url' => 'https://example.org/current',
+                'sort_order' => 20,
+                'is_published' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertDatabaseHas('journals', ['code' => 'JPB', 'is_reputable' => true, 'publisher' => 'Denpasar Institute Press', 'official_email' => 'journal@example.org']);
+        $this->get('/reputable-journals')
+            ->assertSee('Jurnal Pariwisata Bereputasi')
+            ->assertSee('JPB')
+            ->assertSee('1234-5678')
+            ->assertSee('Scopus')
+            ->assertSee('class="journal-card"', false)
+            ->assertDontSee('class="reputable-card"', false)
+            ->assertSee('reputable-search');
         $this->get('/')->assertDontSee('class="reputable-page"');
     }
 
     public function test_unsafe_ojs_and_navigation_urls_are_rejected(): void
     {
         $this->actingAs($this->administrator());
-        Livewire::test(ManageJournals::class)->callAction(CreateAction::class, data: [
-            'title' => 'Tidak Valid', 'code' => 'BAD', 'description' => 'Contoh.',
-            'ojs_url' => 'javascript:alert(1)', 'sort_order' => 0, 'is_published' => true,
-        ])->assertHasActionErrors(['ojs_url']);
-        Livewire::test(ManagePortalLinks::class)->callAction(CreateAction::class, data: [
-            'label' => 'Tidak valid', 'url' => 'javascript:alert(1)', 'placement' => 'header', 'sort_order' => 0, 'is_published' => true,
-        ])->assertHasActionErrors(['url']);
+        Livewire::test(CreateJournal::class)
+            ->fillForm([
+                'title' => 'Tidak Valid',
+                'code' => 'BAD',
+                'description' => 'Contoh.',
+                'ojs_url' => 'javascript:alert(1)',
+                'sort_order' => 0,
+                'is_published' => true,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['ojs_url']);
+        Livewire::test(CreatePortalLink::class)
+            ->fillForm([
+                'label' => 'Tidak valid',
+                'url' => 'javascript:alert(1)',
+                'placement' => 'header',
+                'sort_order' => 0,
+                'is_published' => true,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['url']);
         $this->assertDatabaseMissing('journals', ['code' => 'BAD']);
     }
 
@@ -110,12 +158,13 @@ class PortalBackofficeTest extends TestCase
     {
         $this->actingAs($this->administrator());
         $journal = Journal::where('code', 'IJOLIDA')->firstOrFail();
-        Livewire::test(ManageJournals::class)->callAction(TestAction::make('edit')->table($journal), data: [
-            'title' => 'Judul Diperbarui', 'is_published' => false,
-        ])->assertHasNoActionErrors();
+        Livewire::test(EditJournal::class, ['record' => $journal->getRouteKey()])
+            ->fillForm(['title' => 'Judul Diperbarui', 'is_published' => false])
+            ->call('save')
+            ->assertHasNoFormErrors();
         $this->assertDatabaseHas('journals', ['id' => $journal->id, 'title' => 'Judul Diperbarui', 'is_published' => false]);
         $this->get('/')->assertDontSee('Judul Diperbarui');
-        Livewire::test(ManageJournals::class)->callAction(TestAction::make('delete')->table($journal))->assertHasNoActionErrors();
+        Livewire::test(ListJournals::class)->callAction(TestAction::make('delete')->table($journal))->assertHasNoActionErrors();
         $this->assertDatabaseMissing('journals', ['id' => $journal->id]);
     }
 
@@ -123,12 +172,46 @@ class PortalBackofficeTest extends TestCase
     {
         $this->actingAs($this->administrator());
         $settings = SiteSetting::findOrFail(1);
-        Livewire::test(ManageSiteSettings::class)
-            ->callAction(TestAction::make('edit')->table($settings), data: ['hero_title' => 'Judul dari Backoffice'])
-            ->assertHasNoActionErrors();
+        $this->get('/admin/site-settings')
+            ->assertOk()
+            ->assertSee('Teks &amp; Slider Banner Utama (Hero)', false)
+            ->assertSee('Gambar slider hero');
+        Livewire::test(EditSiteSetting::class)
+            ->fillForm(['hero_title' => 'Judul dari Backoffice'])
+            ->call('save')
+            ->assertHasNoFormErrors();
         $this->get('/')->assertSee('Judul dari Backoffice');
         $this->assertFalse(SiteSettingResource::canCreate());
         $this->assertFalse(SiteSettingResource::canDelete($settings));
+    }
+
+    public function test_administrator_can_upload_hero_slider_images_and_render_them_on_home_page(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->administrator());
+        $settings = SiteSetting::findOrFail(1);
+
+        Livewire::test(EditSiteSetting::class, ['record' => $settings->getRouteKey()])
+            ->fillForm([
+                'hero_slides' => [
+                    UploadedFile::fake()->image('slide-1.jpg', 1200, 600),
+                    UploadedFile::fake()->image('slide-2.png', 1200, 600),
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings->refresh();
+        $this->assertCount(2, $settings->hero_slides);
+
+        foreach ($settings->hero_slides as $path) {
+            Storage::disk('public')->assertExists($path);
+        }
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee("data-background-images='".json_encode($settings->heroBackgroundUrls(), JSON_UNESCAPED_SLASHES)."'", false)
+            ->assertDontSee('images/academic-banner.jpg', false);
     }
 
     public function test_seed_is_repeatable_without_duplicate_content(): void

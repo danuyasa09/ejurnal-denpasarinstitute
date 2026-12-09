@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Journals;
 
-use App\Filament\Resources\Journals\Pages\ManageJournals;
+use App\Filament\Resources\Journals\Pages\CreateJournal;
+use App\Filament\Resources\Journals\Pages\EditJournal;
+use App\Filament\Resources\Journals\Pages\ListJournals;
 use App\Models\Journal;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -15,6 +17,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -35,25 +38,47 @@ class JournalResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('title')->label('Judul')->required()->maxLength(255),
-                TextInput::make('code')->label('Singkatan')->required()->maxLength(255)->unique(ignoreRecord: true),
-                Select::make('category_id')->label('Kategori')->relationship('category', 'name')->searchable()->preload(),
-                Toggle::make('is_reputable')->label('Reputable Journal')->default(false)->live(),
-                TextInput::make('issn')->label('E-ISSN')->maxLength(255),
-                TextInput::make('publisher')->label('Penerbit')->maxLength(255)->visible(fn ($get): bool => (bool) $get('is_reputable')),
-                TextInput::make('official_email')->label('Email resmi')->email()->maxLength(255)->visible(fn ($get): bool => (bool) $get('is_reputable')),
-                TextInput::make('indexing_links.scopus')->label('Link Scopus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('indexing_links.sinta')->label('Link SINTA')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('indexing_links.wos')->label('Link Web of Science')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('indexing_links.google_scholar')->label('Link Google Scholar')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('indexing_links.garuda')->label('Link Garuda')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('journal_url')->label('Link Selengkapnya')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->visible(fn ($get): bool => (bool) $get('is_reputable')),
-                Textarea::make('description')->label('Deskripsi Jurnal')->required()->maxLength(10000)->columnSpanFull(),
-                FileUpload::make('cover')->label('Unggah cover jurnal')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('journals')->visibility('public'),
-                TextInput::make('ojs_url')->label('Link current journal')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
-                Toggle::make('is_published')->label('Tampilkan di portal')->default(true),
+                Section::make('Identitas Jurnal')
+                    ->description('Informasi dasar jurnal yang ditampilkan pada katalog portal.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull(),
+                        TextInput::make('code')->label('Singkatan')->required()->maxLength(255)->unique(ignoreRecord: true),
+                        Select::make('category_id')->label('Kategori')->relationship('category', 'name')->searchable()->preload(),
+                        TextInput::make('issn')->label('E-ISSN')->maxLength(255),
+                        TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
+                        Toggle::make('is_published')->label('Tampilkan di portal')->default(true),
+                        Toggle::make('is_reputable')->label('Reputable Journal')->default(false)->live(),
+                    ]),
+                Section::make('Informasi Reputable Journal')
+                    ->description('Data tambahan khusus untuk jurnal pada halaman Reputable Journal.')
+                    ->columns(2)
+                    ->visible(fn ($get): bool => (bool) $get('is_reputable'))
+                    ->schema([
+                        TextInput::make('publisher')->label('Penerbit')->maxLength(255),
+                        TextInput::make('official_email')->label('Email resmi')->email()->maxLength(255),
+                        TextInput::make('journal_url')->label('Link Selengkapnya')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->columnSpanFull(),
+                    ]),
+                Section::make('Tautan Pengindex')
+                    ->description('Alamat profil jurnal pada masing-masing lembaga pengindex.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('indexing_links.scopus')->label('Link Scopus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.sinta')->label('Link SINTA')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.wos')->label('Link Web of Science')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.google_scholar')->label('Link Google Scholar')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.garuda')->label('Link Garuda')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->columnSpanFull(),
+                    ]),
+                Section::make('Konten & Tautan OJS')
+                    ->description('Deskripsi jurnal, tautan current issue, dan sampul jurnal.')
+                    ->columns(1)
+                    ->schema([
+                        TextInput::make('ojs_url')->label('Link current journal')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        Textarea::make('description')->label('Deskripsi Jurnal')->required()->rows(5)->maxLength(10000),
+                        FileUpload::make('cover')->label('Unggah cover jurnal')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('journals')->visibility('public'),
+                    ]),
             ]);
     }
 
@@ -86,7 +111,9 @@ class JournalResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManageJournals::route('/'),
+            'index' => ListJournals::route('/'),
+            'create' => CreateJournal::route('/create'),
+            'edit' => EditJournal::route('/{record}/edit'),
         ];
     }
 }

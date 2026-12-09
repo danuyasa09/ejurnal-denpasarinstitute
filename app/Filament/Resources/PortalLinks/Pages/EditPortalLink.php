@@ -3,17 +3,17 @@
 namespace App\Filament\Resources\PortalLinks\Pages;
 
 use App\Filament\Resources\PortalLinks\PortalLinkResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\EditRecord;
 
-class ManagePortalLinks extends ManageRecords
+class EditPortalLink extends EditRecord
 {
     protected static string $resource = PortalLinkResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

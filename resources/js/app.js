@@ -1,15 +1,22 @@
 const cards = [...document.querySelectorAll('.journal-card')];
 const heroBackgrounds = [...document.querySelectorAll('.hero-background')];
-if (heroBackgrounds.length === 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const heroSection = document.querySelector('.hero');
+const backgroundImages = heroSection ? JSON.parse(heroSection.dataset.backgroundImages || '[]') : [];
+if (heroBackgrounds.length === 2 && backgroundImages.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const currentBackground = heroBackgrounds[0];
     const nextBackground = heroBackgrounds[1];
-    const backgroundImages = JSON.parse(document.querySelector('.hero').dataset.backgroundImages);
-    const variations = backgroundImages.flatMap((image) => [
-        { image, position: 'center 55%', size: 'cover', filter: 'none' },
-        { image, position: '62% 44%', size: '112% auto', filter: 'saturate(1.12) brightness(1.04)' },
-        { image, position: '38% 60%', size: '118% auto', filter: 'saturate(.9) contrast(1.08)' },
-        { image, position: 'center 35%', size: 'cover', filter: 'hue-rotate(7deg) saturate(1.08)' },
-    ]);
+    const presets = [
+        { position: 'center 55%', size: 'cover', filter: 'none' },
+        { position: '62% 44%', size: '112% auto', filter: 'saturate(1.12) brightness(1.04)' },
+        { position: '38% 60%', size: '118% auto', filter: 'saturate(.9) contrast(1.08)' },
+        { position: 'center 35%', size: 'cover', filter: 'hue-rotate(7deg) saturate(1.08)' },
+    ];
+    const variations = backgroundImages.length === 1
+        ? presets.map((preset) => ({ image: backgroundImages[0], ...preset }))
+        : Array.from({ length: backgroundImages.length * presets.length }, (_, index) => ({
+            image: backgroundImages[index % backgroundImages.length],
+            ...presets[Math.floor(index / backgroundImages.length) % presets.length],
+        }));
     let variationIndex = 0;
     let isShowingNext = false;
     let backgroundTimer;
@@ -95,27 +102,7 @@ function renderCatalog() {
             : 'Tidak ada jurnal yang sesuai. Coba kata kunci atau kategori lain.';
     }
     document.querySelectorAll('.journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
-    document.querySelectorAll('.journal-actions .solid-button, .reputable-actions .reputable-visit').forEach((button) => {
-        button.textContent = isEnglish ? 'Visit' : 'Kunjungi';
-    });
-    document.querySelectorAll('.reputable-publisher').forEach((element) => {
-        element.dataset.publisher ??= element.textContent.split(': ').slice(1).join(': ');
-        element.textContent = `${isEnglish ? 'Publisher' : 'Penerbit'}: ${element.dataset.publisher === 'Belum tersedia' && isEnglish ? 'Not available' : element.dataset.publisher}`;
-    });
-    document.querySelectorAll('.reputable-issn').forEach((element) => {
-        element.dataset.issn ??= element.textContent.replace(/^E-ISSN:\s*/, '');
-        element.textContent = `E-ISSN: ${element.dataset.issn === 'Belum tersedia' && isEnglish ? 'Not available' : element.dataset.issn}`;
-    });
-    document.querySelectorAll('.reputable-card').forEach((card) => {
-        const description = card.querySelector('.reputable-description');
-        if (description) {
-            description.dataset.sourceText ??= description.textContent;
-            description.textContent = description.dataset.sourceText;
-        }
-    });
-    document.querySelectorAll('.reputable-actions .reputable-more').forEach((button) => { button.textContent = isEnglish ? 'More details' : 'Selengkapnya'; });
-    document.querySelectorAll('.reputable-actions .reputable-visit').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
-    document.querySelectorAll('.journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
+    document.querySelectorAll('.journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
     translateFooterLinks(isEnglish ? 'en' : 'id');
     document.querySelector('#empty-state').hidden = matches.length > 0;
     document.querySelectorAll('[data-page]').forEach((button) => {
@@ -171,10 +158,11 @@ let reputableCategory = 'all';
 const reputableSearch = document.querySelector('#reputable-search');
 function renderReputableCatalog() {
     const query = reputableSearch.value.trim().toLocaleLowerCase('id');
-    const matchingCards = [...document.querySelectorAll('.reputable-card')].filter((card) =>
-        (reputableCategory === 'all' || card.dataset.reputableCategory === reputableCategory)
-        && card.dataset.reputableTitle.toLocaleLowerCase('id').includes(query));
-    document.querySelectorAll('.reputable-card').forEach((card) => { card.hidden = !matchingCards.includes(card); });
+    const reputableCards = [...document.querySelectorAll('#reputable-grid .journal-card')];
+    const matchingCards = reputableCards.filter((card) =>
+        (reputableCategory === 'all' || card.dataset.category === reputableCategory)
+        && card.dataset.title.toLocaleLowerCase('id').includes(query));
+    reputableCards.forEach((card) => { card.hidden = !matchingCards.includes(card); });
     const isEnglish = document.documentElement.lang === 'en';
     document.querySelectorAll('[data-reputable-filter]').forEach((button) => {
         const sourceCategory = button.dataset.reputableFilter;
@@ -182,6 +170,9 @@ function renderReputableCatalog() {
             ? (isEnglish ? 'All Fields' : 'Semua Bidang')
             : (isEnglish ? translateCategory(sourceCategory) : sourceCategory);
     });
+    document.querySelectorAll('#reputable-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
+    document.querySelectorAll('#reputable-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
+    translateFooterLinks(isEnglish ? 'en' : 'id');
     const count = matchingCards.length;
     const resultCount = document.querySelector('#reputable-result-count');
     if (resultCount) resultCount.textContent = isEnglish ? `${count} journals found.` : `${count} jurnal ditemukan.`;
@@ -262,11 +253,51 @@ document.querySelectorAll('[data-notice]').forEach((button) => button.addEventLi
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
 }));
+const navDropdowns = [...document.querySelectorAll('.nav-dropdown')];
+const closeNavDropdowns = () => {
+    navDropdowns.forEach((dropdown) => {
+        dropdown.classList.remove('open');
+        dropdown.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+    });
+};
+navDropdowns.forEach((dropdown) => {
+    const trigger = dropdown.querySelector('.nav-dropdown-trigger');
+    trigger?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const isOpen = !dropdown.classList.contains('open');
+        closeNavDropdowns();
+        dropdown.classList.toggle('open', isOpen);
+        trigger.setAttribute('aria-expanded', String(isOpen));
+    });
+});
+const applyTeamRoleFilter = (role) => {
+    const roleButton = document.querySelector(`.team-filters [data-role="${role}"]`);
+    if (roleButton) {
+        roleButton.click();
+    }
+};
+document.querySelectorAll('[data-nav-role]').forEach((link) => link.addEventListener('click', (event) => {
+    const role = link.dataset.navRole;
+    const teamSection = document.querySelector('#pengelola');
+    closeNavDropdowns();
+    document.querySelector('.main-nav')?.classList.remove('open');
+    document.querySelector('.mobile-toggle')?.setAttribute('aria-expanded', 'false');
+    if (teamSection && role) {
+        event.preventDefault();
+        applyTeamRoleFilter(role);
+        teamSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}));
+const requestedRole = new URLSearchParams(window.location.search).get('role');
+if (requestedRole === 'Editor' || requestedRole === 'Reviewer') {
+    applyTeamRoleFilter(requestedRole);
+}
 document.querySelector('.mobile-toggle').addEventListener('click', (event) => {
     const open = document.querySelector('.main-nav').classList.toggle('open');
     event.currentTarget.setAttribute('aria-expanded', String(open));
 });
-document.querySelectorAll('.main-nav a').forEach((link) => link.addEventListener('click', () => {
+document.querySelectorAll('.main-nav > a').forEach((link) => link.addEventListener('click', () => {
+    closeNavDropdowns();
     document.querySelector('.main-nav').classList.remove('open');
     document.querySelector('.mobile-toggle').setAttribute('aria-expanded', 'false');
 }));
@@ -310,7 +341,7 @@ const navTranslations = {
     'Reputable Jurnal': 'Reputable Journals',
 };
 function translateNavLinks(language) {
-    document.querySelectorAll('.main-nav a').forEach((link) => {
+    document.querySelectorAll('.main-nav > a, .main-nav .nav-link-label, .nav-dropdown-menu a').forEach((link) => {
         link.dataset.originalLabel ??= link.textContent.trim();
         link.textContent = language === 'en' ? (navTranslations[link.dataset.originalLabel] || link.dataset.originalLabel) : link.dataset.originalLabel;
     });
@@ -575,17 +606,8 @@ function applyLanguage(language) {
         const source = element.dataset.sourceText ??= element.textContent.trim();
         element.textContent = language === 'en' ? (source === 'Editor' ? 'Editor' : source === 'Reviewer' ? 'Reviewer' : source) : source;
     });
-    document.querySelectorAll('.reputable-category').forEach((element) => {
-        const card = element.closest('.reputable-card');
-        const sourceCategory = card?.dataset.reputableCategory || element.textContent;
-        element.textContent = language === 'en' ? translateCategory(sourceCategory) : sourceCategory;
-    });
     document.querySelectorAll('.journal-meta small').forEach((element) => {
         if (element.textContent === 'OJS Portal') element.textContent = language === 'en' ? 'OJS Portal' : 'OJS Portal';
-    });
-    document.querySelectorAll('.reputable-publisher').forEach((element) => {
-        element.dataset.publisher ??= element.textContent.split(': ').slice(1).join(': ');
-        element.textContent = `${language === 'en' ? 'Publisher' : 'Penerbit'}: ${element.dataset.publisher}`;
     });
     document.querySelectorAll('[data-notice]').forEach((button) => {
         button.dataset.noticeId ??= button.dataset.notice;
@@ -617,11 +639,15 @@ document.addEventListener('click', (event) => {
         languageMenu.classList.remove('open');
         languageTrigger.setAttribute('aria-expanded', 'false');
     }
+    if (!event.target.closest('.nav-dropdown')) {
+        closeNavDropdowns();
+    }
 });
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         languageMenu.classList.remove('open');
         languageTrigger.setAttribute('aria-expanded', 'false');
+        closeNavDropdowns();
     }
 });
 const themeToggle = document.querySelector('.theme-toggle');

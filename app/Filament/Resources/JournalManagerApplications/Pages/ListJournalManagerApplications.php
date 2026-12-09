@@ -3,14 +3,9 @@
 namespace App\Filament\Resources\JournalManagerApplications\Pages;
 
 use App\Filament\Resources\JournalManagerApplications\JournalManagerApplicationResource;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageJournalManagerApplications extends ManageRecords
+class ListJournalManagerApplications extends ListRecords
 {
     protected static string $resource = JournalManagerApplicationResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [];
-    }
 }
