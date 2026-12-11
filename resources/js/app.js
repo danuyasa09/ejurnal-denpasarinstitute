@@ -341,7 +341,7 @@ const navTranslations = {
     'Reputable Jurnal': 'Reputable Journals',
 };
 function translateNavLinks(language) {
-    document.querySelectorAll('.main-nav > a, .main-nav .nav-link-label, .nav-dropdown-menu a').forEach((link) => {
+    document.querySelectorAll('.main-nav > a, .main-nav .nav-link-label').forEach((link) => {
         link.dataset.originalLabel ??= link.textContent.trim();
         link.textContent = language === 'en' ? (navTranslations[link.dataset.originalLabel] || link.dataset.originalLabel) : link.dataset.originalLabel;
     });

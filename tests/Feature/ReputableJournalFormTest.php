@@ -106,8 +106,10 @@ class ReputableJournalFormTest extends TestCase
             ->assertOk()
             ->assertSee('<a href="#beranda" class="">Beranda</a>', false)
             ->assertSee('<span class="nav-link-label">Manajemen</span>', false)
-            ->assertSee('<a href="#pengelola" role="menuitem" data-nav-role="Editor">Editor</a>', false)
-            ->assertSee('<a href="#pengelola" role="menuitem" data-nav-role="Reviewer">Reviewer</a>', false)
+            ->assertSee('<a href="#pengelola" role="menuitem" data-nav-role="Editor"><svg class="nav-role-icon"', false)
+            ->assertSee('<span class="nav-link-label">Editor</span></a>', false)
+            ->assertSee('<a href="#pengelola" role="menuitem" data-nav-role="Reviewer"><svg class="nav-role-icon"', false)
+            ->assertSee('<span class="nav-link-label">Reviewer</span></a>', false)
             ->assertSee('<a href="'.$reputableUrl.'" class="">Reputable Jurnal</a>', false);
 
         $this->get(route('reputable-journals.index'))
@@ -115,8 +117,10 @@ class ReputableJournalFormTest extends TestCase
             ->assertSee('<a href="'.$homeUrl.'" class="">Beranda</a>', false)
             ->assertSee('<a href="'.$homeUrl.'#jurnal" class="">Jurnal</a>', false)
             ->assertSee('<span class="nav-link-label">Manajemen</span>', false)
-            ->assertSee('<a href="'.$homeUrl.'?role=Editor#pengelola" role="menuitem" data-nav-role="Editor">Editor</a>', false)
-            ->assertSee('<a href="'.$homeUrl.'?role=Reviewer#pengelola" role="menuitem" data-nav-role="Reviewer">Reviewer</a>', false)
+            ->assertSee('<a href="'.$homeUrl.'?role=Editor#pengelola" role="menuitem" data-nav-role="Editor"><svg class="nav-role-icon"', false)
+            ->assertSee('<span class="nav-link-label">Editor</span></a>', false)
+            ->assertSee('<a href="'.$homeUrl.'?role=Reviewer#pengelola" role="menuitem" data-nav-role="Reviewer"><svg class="nav-role-icon"', false)
+            ->assertSee('<span class="nav-link-label">Reviewer</span></a>', false)
             ->assertSee('<a href="'.$reputableUrl.'" class="active">Reputable Jurnal</a>', false);
     }
 
