@@ -50,12 +50,6 @@ let category = 'Semua Bidang';
 let page = 1;
 const pageSize = 9;
 
-function matchesCount() {
-    const query = search.value.trim().toLocaleLowerCase('id');
-    return cards.filter((card) => (category === 'Semua Bidang' || card.dataset.category === category)
-        && card.dataset.title.toLocaleLowerCase('id').includes(query)).length;
-}
-
 function keepCatalogInView() {
     const catalog = document.querySelector('#jurnal');
     const top = catalog.getBoundingClientRect().top + window.scrollY - 24;
@@ -359,29 +353,58 @@ const footerTranslations = {
     'Portal Anggota': 'Member Portal',
     Croshiding: 'Proceedings',
     'Reputable Journal': 'Reputable Journals',
+    'Reputable Jurnal': 'Reputable Journals',
     Manajemen: 'Management',
+    'Jurnal Manajemen': 'Journal Management',
     'Jelajahi Jurnal': 'Explore Journals',
     'Cari Jurnal': 'Find a Journal',
 };
 function translateFooterLinks(language) {
-    document.querySelectorAll('.footer-grid a:not(.brand)').forEach((link) => {
+    document.querySelectorAll('.footer-links a, .footer-grid > div:nth-child(3) a').forEach((link) => {
         link.dataset.originalLabel ??= link.textContent.trim();
         link.textContent = language === 'en' ? (footerTranslations[link.dataset.originalLabel] || link.dataset.originalLabel) : link.dataset.originalLabel;
     });
 }
+const dynamicSettingTranslations = [
+    {
+        selector: '.hero-copy h1',
+        defaults: ['E-Journal Denpasar Institute'],
+        en: 'E-Journal Denpasar Institute',
+    },
+    {
+        selector: '.hero-copy p',
+        defaults: ['Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute'],
+        en: 'Official Denpasar Institute Scholarly Journal & Academic Publication Portal',
+    },
+    {
+        selector: '.hero-copy small',
+        defaults: ['Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.'],
+        en: 'Managed by academics, researchers, and students across Indonesia.',
+    },
+    {
+        selector: '.footer-grid > div:first-child > p',
+        defaults: [
+            'Portal Jurnal Ilmiah resmi dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute',
+            'Portal jurnal ilmiah resmi yang dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute.',
+        ],
+        en: 'The official scholarly journal portal managed by the Denpasar Institute Research and Human Resources Development Agency.',
+    },
+    {
+        selector: '.footer-grid > div:last-child > p',
+        defaults: ['Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.'],
+        en: 'Professionally managed to advance research publication and knowledge dissemination.',
+    },
+];
 const languageLabels = {
     id: {
         '.topbar > .site-container > div:last-child > a': 'Portal Anggota',
         '.search-jump': 'Cari Jurnal',
-        '.hero-copy h1': 'E-Journal Denpasar Institute',
-        '.hero-copy p': 'Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute',
-        '.hero-copy small': 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.',
         '.hero-copy .button-white': 'Jelajahi Jurnal',
         '.hero-copy .button-accent': 'Kirim Naskah',
         '.catalog .section-heading h2': 'Jelajahi Jurnal',
         '.catalog .section-heading p': 'Temukan publikasi ilmiah sesuai bidang minat Anda.',
-        '.reputable-section .section-heading h2': 'Reputable Journal',
-        '.reputable-section .section-heading p': 'Jelajahi jurnal bereputasi nasional dan internasional.',
+        '.reputable-page .section-heading h2': 'Reputable Journal',
+        '.reputable-page .section-heading p': 'Jelajahi jurnal bereputasi nasional dan internasional.',
         '#reputable-empty-text': 'Belum ada jurnal bereputasi yang sesuai filter.',
         '#empty-reset-reputable': 'Tampilkan semua jurnal',
         '#empty-open-reputable': 'Ajukan Jurnal',
@@ -403,10 +426,6 @@ const languageLabels = {
         '#open-reputable-form': 'Ajukan Jurnal',
         '.footer-grid > div:nth-child(2) h3': 'Tautan Penting',
         '.footer-grid > div:nth-child(3) h3': 'Navigasi Portal',
-        '.footer-grid > div:first-child > p': 'Portal jurnal ilmiah resmi yang dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute.',
-        '.footer-grid > div:last-child > p': 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',
-        '.copyright': `© ${new Date().getFullYear()} Denpasar Institute. Semua Hak Cipta Dilindungi.`,
-        '.dialog-close': '×',
         '#manager-dialog-title': 'Form Pengelola Jurnal',
         '#manager-dialog .manager-dialog-subtitle': 'Lengkapi data di bawah ini untuk mendaftar sebagai pengelola, editor, atau reviewer jurnal.',
         '#manager-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
@@ -464,15 +483,12 @@ const languageLabels = {
     en: {
         '.topbar > .site-container > div:last-child > a': 'Member Portal',
         '.search-jump': 'Find a Journal',
-        '.hero-copy h1': 'E-Journal Denpasar Institute',
-        '.hero-copy p': 'Official Denpasar Institute Scholarly Journal & Academic Publication Portal',
-        '.hero-copy small': 'Managed by academics, researchers, and students across Indonesia.',
         '.hero-copy .button-white': 'Explore Journals',
         '.hero-copy .button-accent': 'Submit a Manuscript',
         '.catalog .section-heading h2': 'Explore Journals',
         '.catalog .section-heading p': 'Discover scholarly publications in your field of interest.',
-        '.reputable-section .section-heading h2': 'Reputable Journals',
-        '.reputable-section .section-heading p': 'Explore nationally and internationally reputable journals.',
+        '.reputable-page .section-heading h2': 'Reputable Journals',
+        '.reputable-page .section-heading p': 'Explore nationally and internationally reputable journals.',
         '#reputable-empty-text': 'No reputable journals match this filter yet.',
         '#empty-reset-reputable': 'Show all journals',
         '#empty-open-reputable': 'Submit a Journal',
@@ -494,10 +510,6 @@ const languageLabels = {
         '#open-reputable-form': 'Submit a Journal',
         '.footer-grid > div:nth-child(2) h3': 'Useful Links',
         '.footer-grid > div:nth-child(3) h3': 'Portal Navigation',
-        '.footer-grid > div:first-child > p': 'The official scholarly journal portal managed by the Denpasar Institute Research and Human Resources Development Agency.',
-        '.footer-grid > div:last-child > p': 'Professionally managed to advance research publication and knowledge dissemination.',
-        '.copyright': `© ${new Date().getFullYear()} Denpasar Institute. All Rights Reserved.`,
-        '.dialog-close': '×',
         '#manager-dialog-title': 'Journal Manager Application',
         '#manager-dialog .manager-dialog-subtitle': 'Complete the information below to apply as a journal manager, editor, or reviewer.',
         '#manager-dialog .manager-alert-error strong': 'Please review the following fields:',
@@ -559,11 +571,19 @@ function applyLanguage(language) {
     languageCurrent.textContent = language === 'id' ? 'Indonesia' : 'English';
     languageFlag.className = `language-flag ${language === 'id' ? 'flag-id' : 'flag-gb'}`;
     document.documentElement.lang = language;
-    const heroNote = document.querySelector('.hero-copy small');
-    if (heroNote) {
-        heroNote.textContent = language === 'en'
-            ? 'Managed by academics, researchers, and students across Indonesia.'
-            : 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.';
+    dynamicSettingTranslations.forEach(({ selector, defaults, en }) => {
+        const element = document.querySelector(selector);
+        if (!element) return;
+        element.dataset.dbSourceText ??= element.textContent.trim();
+        const sourceText = element.dataset.dbSourceText;
+        element.textContent = language === 'en' && defaults.includes(sourceText) ? en : sourceText;
+    });
+    const copyrightElement = document.querySelector('.copyright');
+    if (copyrightElement) {
+        copyrightElement.dataset.dbSourceText ??= copyrightElement.textContent.trim();
+        copyrightElement.textContent = language === 'en'
+            ? copyrightElement.dataset.dbSourceText.replace('Semua Hak Cipta Dilindungi.', 'All Rights Reserved.')
+            : copyrightElement.dataset.dbSourceText;
     }
     document.querySelectorAll('.language-option').forEach((option) => {
         const selected = option.dataset.language === language;
@@ -605,9 +625,6 @@ function applyLanguage(language) {
     document.querySelectorAll('#manager-dialog .choice-grid .choice-item span').forEach((element) => {
         const source = element.dataset.sourceText ??= element.textContent.trim();
         element.textContent = language === 'en' ? (source === 'Editor' ? 'Editor' : source === 'Reviewer' ? 'Reviewer' : source) : source;
-    });
-    document.querySelectorAll('.journal-meta small').forEach((element) => {
-        if (element.textContent === 'OJS Portal') element.textContent = language === 'en' ? 'OJS Portal' : 'OJS Portal';
     });
     document.querySelectorAll('[data-notice]').forEach((button) => {
         button.dataset.noticeId ??= button.dataset.notice;

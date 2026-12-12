@@ -83,14 +83,23 @@ class PortalBackofficeTest extends TestCase
                 'title' => 'Jurnal Riset Baru',
                 'code' => 'JRB',
                 'description' => 'Deskripsi penelitian baru.',
+                'journal_url' => 'https://example.org/jrb-info',
                 'ojs_url' => 'https://example.org/jrb',
                 'sort_order' => 20,
                 'is_published' => true,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
-        $this->assertDatabaseHas('journals', ['code' => 'JRB', 'title' => 'Jurnal Riset Baru']);
-        $this->get('/')->assertSee('Jurnal Riset Baru')->assertSee('https://example.org/jrb');
+        $this->assertDatabaseHas('journals', [
+            'code' => 'JRB',
+            'title' => 'Jurnal Riset Baru',
+            'journal_url' => 'https://example.org/jrb-info',
+            'ojs_url' => 'https://example.org/jrb',
+        ]);
+        $this->get('/')
+            ->assertSee('Jurnal Riset Baru')
+            ->assertSee('https://example.org/jrb-info')
+            ->assertSee('https://example.org/jrb');
     }
 
     public function test_administrator_can_create_reputable_journals_with_indexing_links(): void
@@ -124,7 +133,9 @@ class PortalBackofficeTest extends TestCase
             ->assertSee('class="journal-card"', false)
             ->assertDontSee('class="reputable-card"', false)
             ->assertSee('reputable-search');
-        $this->get('/')->assertDontSee('class="reputable-page"');
+        $this->get('/')
+            ->assertDontSee('class="reputable-page"', false)
+            ->assertDontSee('id="reputable-dialog"', false);
     }
 
     public function test_unsafe_ojs_and_navigation_urls_are_rejected(): void
@@ -135,12 +146,13 @@ class PortalBackofficeTest extends TestCase
                 'title' => 'Tidak Valid',
                 'code' => 'BAD',
                 'description' => 'Contoh.',
+                'journal_url' => 'javascript:alert(1)',
                 'ojs_url' => 'javascript:alert(1)',
                 'sort_order' => 0,
                 'is_published' => true,
             ])
             ->call('create')
-            ->assertHasFormErrors(['ojs_url']);
+            ->assertHasFormErrors(['journal_url', 'ojs_url']);
         Livewire::test(CreatePortalLink::class)
             ->fillForm([
                 'label' => 'Tidak valid',

@@ -24,7 +24,7 @@
             </div>
         @endif
         <div class="journal-actions">
-            @if ($isReputablePage && $journal->journal_url)
+            @if ($journal->journal_url)
                 <a class="outline-button" href="{{ $journal->journal_url }}" target="_blank" rel="noopener noreferrer">Selengkapnya</a>
             @else
                 <button class="outline-button" data-detail-title="{{ $journal->title }}" data-detail-description="{{ $journal->description }}" data-detail-category="{{ $journal->category?->name }}">Selengkapnya</button>

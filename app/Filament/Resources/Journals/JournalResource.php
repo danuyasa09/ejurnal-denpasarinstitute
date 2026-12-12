@@ -59,7 +59,6 @@ class JournalResource extends Resource
                     ->schema([
                         TextInput::make('publisher')->label('Penerbit')->maxLength(255),
                         TextInput::make('official_email')->label('Email resmi')->email()->maxLength(255),
-                        TextInput::make('journal_url')->label('Link Selengkapnya')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->columnSpanFull(),
                     ]),
                 Section::make('Tautan Pengindex')
                     ->description('Alamat profil jurnal pada masing-masing lembaga pengindex.')
@@ -71,13 +70,26 @@ class JournalResource extends Resource
                         TextInput::make('indexing_links.google_scholar')->label('Link Google Scholar')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
                         TextInput::make('indexing_links.garuda')->label('Link Garuda')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->columnSpanFull(),
                     ]),
-                Section::make('Konten & Tautan OJS')
-                    ->description('Deskripsi jurnal, tautan current issue, dan sampul jurnal.')
-                    ->columns(1)
+                Section::make('Konten & Tautan Jurnal')
+                    ->description('Tautan untuk tombol Selengkapnya dan Kunjungi, deskripsi, serta sampul jurnal.')
+                    ->columns(2)
                     ->schema([
-                        TextInput::make('ojs_url')->label('Link current journal')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        Textarea::make('description')->label('Deskripsi Jurnal')->required()->rows(5)->maxLength(10000),
-                        FileUpload::make('cover')->label('Unggah cover jurnal')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('journals')->visibility('public'),
+                        TextInput::make('journal_url')
+                            ->label('Link Jurnal (Button Selengkapnya)')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://ejournal.../index.php/kode')
+                            ->helperText('Dibuka saat tombol Selengkapnya diklik.'),
+                        TextInput::make('ojs_url')
+                            ->label('Link Current Jurnal (Button Kunjungi)')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://ejournal.../issue/current')
+                            ->helperText('Dibuka saat tombol Kunjungi diklik.'),
+                        Textarea::make('description')->label('Deskripsi Jurnal')->required()->rows(5)->maxLength(10000)->columnSpanFull(),
+                        FileUpload::make('cover')->label('Unggah cover jurnal')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('journals')->visibility('public')->columnSpanFull(),
                     ]),
             ]);
     }
