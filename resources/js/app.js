@@ -72,12 +72,6 @@ function renderCatalog() {
         : `Menampilkan ${start}–${end} dari ${matches.length} jurnal.`;
     const allCategoriesButton = document.querySelector('[data-category="Semua Bidang"]');
     if (allCategoriesButton) allCategoriesButton.textContent = isEnglish ? 'All Fields' : 'Semua Bidang';
-    document.querySelectorAll('[data-reputable-filter]').forEach((button) => {
-        const label = button.dataset.reputableFilter === 'all'
-            ? (isEnglish ? 'All Fields' : 'Semua Bidang')
-            : isEnglish ? translateCategory(button.dataset.reputableFilter) : button.dataset.reputableFilter;
-        button.textContent = label;
-    });
     document.querySelector('#previous-page').textContent = isEnglish ? '‹ Previous' : '‹ Sebelum';
     document.querySelector('#next-page').textContent = isEnglish ? 'Next ›' : 'Lanjut ›';
     document.querySelectorAll('.team-filters [data-role]').forEach((button) => {
@@ -148,21 +142,31 @@ document.querySelector('#next-page').addEventListener('click', () => {
     keepCatalogInView();
 });
 }
-let reputableCategory = 'all';
+let reputableIndexer = 'all';
 const reputableSearch = document.querySelector('#reputable-search');
+const reputableIndexerLabels = {
+    garuda: 'Garuda',
+    sinta: 'SINTA',
+    scopus: 'Scopus',
+    wos: 'Web of Science',
+    copernicus: 'Copernicus',
+    others: 'Others',
+};
 function renderReputableCatalog() {
     const query = reputableSearch.value.trim().toLocaleLowerCase('id');
     const reputableCards = [...document.querySelectorAll('#reputable-grid .journal-card')];
-    const matchingCards = reputableCards.filter((card) =>
-        (reputableCategory === 'all' || card.dataset.category === reputableCategory)
-        && card.dataset.title.toLocaleLowerCase('id').includes(query));
+    const matchingCards = reputableCards.filter((card) => {
+        const indexers = (card.dataset.indexers || '').split(/\s+/).filter(Boolean);
+        return (reputableIndexer === 'all' || indexers.includes(reputableIndexer))
+            && card.dataset.title.toLocaleLowerCase('id').includes(query);
+    });
     reputableCards.forEach((card) => { card.hidden = !matchingCards.includes(card); });
     const isEnglish = document.documentElement.lang === 'en';
     document.querySelectorAll('[data-reputable-filter]').forEach((button) => {
-        const sourceCategory = button.dataset.reputableFilter;
-        button.textContent = sourceCategory === 'all'
-            ? (isEnglish ? 'All Fields' : 'Semua Bidang')
-            : (isEnglish ? translateCategory(sourceCategory) : sourceCategory);
+        const key = button.dataset.reputableFilter;
+        button.textContent = key === 'all'
+            ? (isEnglish ? 'All Indexers' : 'Semua Pengindex')
+            : (reputableIndexerLabels[key] || key);
     });
     document.querySelectorAll('#reputable-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
     document.querySelectorAll('#reputable-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
@@ -184,7 +188,7 @@ function renderReputableCatalog() {
 if (reputableSearch) {
     reputableSearch.addEventListener('input', renderReputableCatalog);
     document.querySelectorAll('[data-reputable-filter]').forEach((button) => button.addEventListener('click', () => {
-        reputableCategory = button.dataset.reputableFilter;
+        reputableIndexer = button.dataset.reputableFilter;
         document.querySelectorAll('[data-reputable-filter]').forEach((filter) => filter.classList.toggle('selected', filter === button));
         renderReputableCatalog();
     }));
@@ -409,7 +413,8 @@ const languageLabels = {
         '#empty-reset-reputable': 'Tampilkan semua jurnal',
         '#empty-open-reputable': 'Ajukan Jurnal',
         '.search-field input': 'Cari jurnal berdasarkan judul, singkatan, atau ISSN...',
-        '.category-row > strong': 'Kategori:',
+        '.catalog .category-row > strong': 'Kategori:',
+        '.reputable-page .category-row > strong': 'Pengindex:',
         '[data-category="Semua Bidang"]': 'Semua Bidang',
         '#reset-filters': 'Reset Filter',
         '#reset-reputable-filters': 'Reset Filter',
@@ -426,7 +431,7 @@ const languageLabels = {
         '#open-reputable-form': 'Ajukan Jurnal',
         '.footer-grid > div:nth-child(2) h3': 'Tautan Penting',
         '.footer-grid > div:nth-child(3) h3': 'Navigasi Portal',
-        '#manager-dialog-title': 'Form Pengelola Jurnal',
+        '#manager-dialog-title': 'Form Pendaftaran Sebagai Manajer, Editor, dan/atau Reviewer',
         '#manager-dialog .manager-dialog-subtitle': 'Lengkapi data di bawah ini untuk mendaftar sebagai pengelola, editor, atau reviewer jurnal.',
         '#manager-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
         '#manager-dialog label[for="mf-full-name"]': 'Nama Lengkap dengan Gelar',
@@ -493,7 +498,8 @@ const languageLabels = {
         '#empty-reset-reputable': 'Show all journals',
         '#empty-open-reputable': 'Submit a Journal',
         '.search-field input': 'Search journals by title, abbreviation, or ISSN...',
-        '.category-row > strong': 'Category:',
+        '.catalog .category-row > strong': 'Category:',
+        '.reputable-page .category-row > strong': 'Indexer:',
         '[data-category="Semua Bidang"]': 'All Fields',
         '#reset-filters': 'Reset Filters',
         '#reset-reputable-filters': 'Reset Filters',
@@ -510,7 +516,7 @@ const languageLabels = {
         '#open-reputable-form': 'Submit a Journal',
         '.footer-grid > div:nth-child(2) h3': 'Useful Links',
         '.footer-grid > div:nth-child(3) h3': 'Portal Navigation',
-        '#manager-dialog-title': 'Journal Manager Application',
+        '#manager-dialog-title': 'Manager, Editor, and/or Reviewer Registration Form',
         '#manager-dialog .manager-dialog-subtitle': 'Complete the information below to apply as a journal manager, editor, or reviewer.',
         '#manager-dialog .manager-alert-error strong': 'Please review the following fields:',
         '#manager-dialog label[for="mf-full-name"]': 'Full Name and Academic Title',

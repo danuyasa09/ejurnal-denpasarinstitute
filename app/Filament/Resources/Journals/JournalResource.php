@@ -64,11 +64,12 @@ class JournalResource extends Resource
                     ->description('Alamat profil jurnal pada masing-masing lembaga pengindex.')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('indexing_links.scopus')->label('Link Scopus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.garuda')->label('Link Garuda')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
                         TextInput::make('indexing_links.sinta')->label('Link SINTA')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.scopus')->label('Link Scopus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
                         TextInput::make('indexing_links.wos')->label('Link Web of Science')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.google_scholar')->label('Link Google Scholar')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.garuda')->label('Link Garuda')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048)->columnSpanFull(),
+                        TextInput::make('indexing_links.copernicus')->label('Link Copernicus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
+                        TextInput::make('indexing_links.others')->label('Link Others')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
                     ]),
                 Section::make('Konten & Tautan Jurnal')
                     ->description('Tautan untuk tombol Selengkapnya dan Kunjungi, deskripsi, serta sampul jurnal.')

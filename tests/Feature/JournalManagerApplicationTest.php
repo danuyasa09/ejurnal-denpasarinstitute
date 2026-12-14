@@ -31,6 +31,7 @@ class JournalManagerApplicationTest extends TestCase
         $response->assertOk()
             ->assertSee('id="open-manager-form"', false)
             ->assertSee('id="manager-dialog"', false)
+            ->assertSee('Form Pendaftaran Sebagai Manajer, Editor, dan/atau Reviewer')
             ->assertSee('id="empty-reset-catalog"', false)
             ->assertSee('Daftar sebagai Pengelola')
             ->assertDontSee('PORTAL AKADEMIK')

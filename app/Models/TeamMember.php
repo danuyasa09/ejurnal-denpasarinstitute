@@ -8,7 +8,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class TeamMember extends Model
 {
-    protected $fillable = ['name', 'initials', 'institution', 'journals', 'role', 'photo', 'sort_order', 'is_published'];
+    protected $fillable = [
+        'name',
+        'initials',
+        'institution',
+        'journals',
+        'role',
+        'photo',
+        'sinta_url',
+        'scopus_url',
+        'orcid_url',
+        'google_scholar_url',
+        'others_url',
+        'sort_order',
+        'is_published',
+    ];
 
     protected function casts(): array
     {

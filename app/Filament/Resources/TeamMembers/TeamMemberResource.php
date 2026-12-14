@@ -48,6 +48,42 @@ class TeamMemberResource extends Resource
                         TextInput::make('institution')->label('Institusi')->required()->maxLength(255),
                         TextInput::make('journals')->label('Jurnal yang dikelola')->maxLength(255)->columnSpanFull(),
                     ]),
+                Section::make('Tautan Akademik')
+                    ->description('URL profil akademik editor atau reviewer.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('sinta_url')
+                            ->label('Link SINTA')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://sinta.kemdiktisaintek.go.id/authors/profile/...'),
+                        TextInput::make('scopus_url')
+                            ->label('Link Scopus')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://www.scopus.com/authid/detail.uri?authorId=...'),
+                        TextInput::make('orcid_url')
+                            ->label('ORCID ID (URL)')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://orcid.org/0000-0000-0000-0000'),
+                        TextInput::make('google_scholar_url')
+                            ->label('Link Google Scholar')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://scholar.google.com/citations?user=...'),
+                        TextInput::make('others_url')
+                            ->label('Link Others')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://...')
+                            ->columnSpanFull(),
+                    ]),
                 Section::make('Foto & Pengaturan Tampil')
                     ->columns(2)
                     ->schema([

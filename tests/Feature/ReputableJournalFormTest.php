@@ -36,6 +36,13 @@ class ReputableJournalFormTest extends TestCase
             ->assertSee('E-ISSN')
             ->assertSee('Penerbit')
             ->assertSee('Email Resmi')
+            ->assertSee('Semua Pengindex')
+            ->assertSee('Garuda')
+            ->assertSee('SINTA')
+            ->assertSee('Scopus')
+            ->assertSee('Web of Science')
+            ->assertSee('Copernicus')
+            ->assertSee('Others')
             ->assertSee('Link Pengindex')
             ->assertSee('Link Jurnal (Button Selengkapnya)')
             ->assertSee('Link Current Jurnal (Button Kunjungi)')
@@ -54,11 +61,12 @@ class ReputableJournalFormTest extends TestCase
             'publisher' => 'Denpasar Institute Press',
             'official_email' => 'ijst@denpasarinstitute.com',
             'indexing_links' => [
-                'scopus' => 'https://www.scopus.com/sourceid/12345',
-                'sinta' => 'https://sinta.kemdikbud.go.id/journals/profile/123',
-                'wos' => '',
-                'google_scholar' => 'https://scholar.google.com/citations?user=abc',
                 'garuda' => 'https://garuda.kemdikbud.go.id/journal/view/456',
+                'sinta' => 'https://sinta.kemdikbud.go.id/journals/profile/123',
+                'scopus' => 'https://www.scopus.com/sourceid/12345',
+                'wos' => '',
+                'copernicus' => 'https://journals.indexcopernicus.com/search/details?id=123',
+                'others' => 'https://scholar.google.com/citations?user=abc',
             ],
             'journal_url' => 'https://ejurnal.denpasarinstitute.com/ijst',
             'ojs_url' => 'https://ejurnal.denpasarinstitute.com/ijst/issue/current',
@@ -79,10 +87,11 @@ class ReputableJournalFormTest extends TestCase
         $this->assertSame('Denpasar Institute Press', $journal->publisher);
         $this->assertSame('ijst@denpasarinstitute.com', $journal->official_email);
         $this->assertSame([
-            'scopus' => 'https://www.scopus.com/sourceid/12345',
-            'sinta' => 'https://sinta.kemdikbud.go.id/journals/profile/123',
-            'google_scholar' => 'https://scholar.google.com/citations?user=abc',
             'garuda' => 'https://garuda.kemdikbud.go.id/journal/view/456',
+            'sinta' => 'https://sinta.kemdikbud.go.id/journals/profile/123',
+            'scopus' => 'https://www.scopus.com/sourceid/12345',
+            'copernicus' => 'https://journals.indexcopernicus.com/search/details?id=123',
+            'others' => 'https://scholar.google.com/citations?user=abc',
         ], $journal->indexing_links);
         Storage::disk('public')->assertExists($journal->cover);
 

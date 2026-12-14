@@ -17,7 +17,6 @@
         <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></symbol>
         <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
         <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
-        <symbol id="i-building" viewBox="0 0 24 24"><path d="m2 8 10-6 10 6ZM4 21h16M6 10v8m6-8v8m6-8v8"/></symbol>
         <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4ZM11 13 22 2"/></symbol>
     </defs></svg>
@@ -49,16 +48,16 @@
         </section>
         @endif
         @if ($reputablePage ?? false)
-            <section id="reputable-journal" class="reputable-page"><div class="site-container"><div class="reputable-heading"><div class="section-heading"><h2>Reputable Journal</h2><p>Jelajahi jurnal bereputasi nasional dan internasional.</p></div><button type="button" class="button button-red manager-button" id="open-reputable-form">Ajukan Jurnal</button></div>@if (session('reputable_success'))<div class="manager-alert manager-alert-success" role="status">{{ session('reputable_success') }}</div>@endif<div class="search-panel reputable-search-panel"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="reputable-search" type="search" placeholder="Cari jurnal berdasarkan judul, singkatan, atau ISSN..." aria-label="Cari reputable journal"></label><div class="category-row"><strong>Kategori:</strong><div class="reputable-filters category-buttons" role="group" aria-label="Filter bidang reputable journal"><button type="button" class="chip selected" data-reputable-filter="all">Semua Bidang</button>@foreach ($categories as $category)<button type="button" class="chip" data-reputable-filter="{{ $category->name }}">{{ $category->name }}</button>@endforeach</div></div><div class="filter-actions"><button id="reset-reputable-filters" class="chip filter-button"><svg class="icon"><use href="#i-filter"/></svg> Reset Filter</button></div></div><p class="results-text" id="reputable-result-count">{{ $reputableJournals->count() }} jurnal tersedia.</p><div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" id="reputable-grid">@foreach ($reputableJournals as $journal)<x-journal-card :journal="$journal" :is-reputable-page="true" />@endforeach</div><div id="reputable-empty" @class(['reputable-empty' => $reputableJournals->isEmpty()]) @if ($reputableJournals->isNotEmpty()) hidden @endif><p id="reputable-empty-text">Belum ada jurnal bereputasi yang sesuai filter.</p><div class="empty-actions"><button type="button" class="button button-outline" id="empty-reset-reputable">Tampilkan semua jurnal</button><button type="button" class="button button-red" id="empty-open-reputable">Ajukan Jurnal</button></div></div></div></section>
+            <section id="reputable-journal" class="reputable-page"><div class="site-container"><div class="reputable-heading"><div class="section-heading"><h2>Reputable Journal</h2><p>Jelajahi jurnal bereputasi nasional dan internasional.</p></div><button type="button" class="button button-red manager-button" id="open-reputable-form">Ajukan Jurnal</button></div>@if (session('reputable_success'))<div class="manager-alert manager-alert-success" role="status">{{ session('reputable_success') }}</div>@endif<div class="search-panel reputable-search-panel"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="reputable-search" type="search" placeholder="Cari jurnal berdasarkan judul, singkatan, atau ISSN..." aria-label="Cari reputable journal"></label><div class="category-row"><strong>Pengindex:</strong><div class="reputable-filters category-buttons" role="group" aria-label="Filter pengindex reputable journal"><button type="button" class="chip selected" data-reputable-filter="all">Semua Pengindex</button>@foreach (\App\Models\Journal::INDEXING_OPTIONS as $indexerKey => $indexerLabel)<button type="button" class="chip" data-reputable-filter="{{ $indexerKey }}">{{ $indexerLabel }}</button>@endforeach</div></div><div class="filter-actions"><button id="reset-reputable-filters" class="chip filter-button"><svg class="icon"><use href="#i-filter"/></svg> Reset Filter</button></div></div><p class="results-text" id="reputable-result-count">{{ $reputableJournals->count() }} jurnal tersedia.</p><div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" id="reputable-grid">@foreach ($reputableJournals as $journal)<x-journal-card :journal="$journal" :is-reputable-page="true" />@endforeach</div><div id="reputable-empty" @class(['reputable-empty' => $reputableJournals->isEmpty()]) @if ($reputableJournals->isNotEmpty()) hidden @endif><p id="reputable-empty-text">Belum ada jurnal bereputasi yang sesuai filter.</p><div class="empty-actions"><button type="button" class="button button-outline" id="empty-reset-reputable">Tampilkan semua jurnal</button><button type="button" class="button button-red" id="empty-open-reputable">Ajukan Jurnal</button></div></div></div></section>
         @endif
         @if ($showHomePage ?? true)
-        <section class="team-section" id="pengelola"><div class="site-container"><div class="team-heading"><div><h2>Dewan Editor &amp; Reviewer</h2><p>Jajaran editor dan reviewer profesional yang menjaga standar kualitas publikasi ilmiah di lingkungan {{ $settings->site_name }}.</p></div><div class="team-filters"><button class="chip selected" data-role="all">Semua ({{ $members->count() }})</button><button class="chip" data-role="Editor">Editor ({{ $members->where('role', 'Editor')->count() }})</button><button class="chip" data-role="Reviewer">Reviewer ({{ $members->where('role', 'Reviewer')->count() }})</button><button type="button" class="button button-red manager-button" id="open-manager-form">Daftar sebagai Pengelola</button></div></div>
+        <section class="team-section" id="pengelola"><div class="site-container"><div class="team-heading"><div><h2>Dewan Editor &amp; Reviewer</h2><p>Jajaran editor dan reviewer profesional yang menjaga standar kualitas publikasi ilmiah di lingkungan {{ $settings->site_name }}.</p></div><div class="team-filters"><button class="chip selected" data-role="all">Semua ({{ $members->count() }})</button><button class="chip" data-role="Editor">Editor ({{ $members->where('role', 'Editor')->count() }})</button><button class="chip" data-role="Reviewer">Reviewer ({{ $members->where('role', 'Reviewer')->count() }})</button><button type="button" class="button button-red manager-button" id="open-manager-form">Form</button></div></div>
             @if (session('manager_success'))
                 <div class="manager-alert manager-alert-success" role="status">{{ session('manager_success') }}</div>
             @endif
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($members as $member)
-                    <article class="person-card {{ $member->role === 'Editor' ? 'is-editor' : '' }}" data-person-role="{{ $member->role }}"><div class="avatar">@if ($member->photo)<img class="avatar-photo" src="{{ Storage::disk('public')->url($member->photo) }}" alt="{{ $member->name }}" loading="lazy">@else<span>{{ $member->initials }}</span><div class="avatar-shoulders"></div>@endif<i><svg class="icon"><use href="#i-user"/></svg></i></div><span class="role-badge">{{ $member->role }}</span><h3>{{ $member->name }}</h3><p><svg class="icon"><use href="#i-building"/></svg> {{ $member->institution }}</p><small><svg class="icon"><use href="#i-book"/></svg> {{ $member->journals }}</small></article>
+                    <article class="person-card {{ $member->role === 'Editor' ? 'is-editor' : '' }}" data-person-role="{{ $member->role }}"><div class="avatar">@if ($member->photo)<img class="avatar-photo" src="{{ Storage::disk('public')->url($member->photo) }}" alt="{{ $member->name }}" loading="lazy">@else<span>{{ $member->initials }}</span><div class="avatar-shoulders"></div>@endif<i><svg class="icon"><use href="#i-user"/></svg></i></div><span class="role-badge">{{ $member->role }}</span><h3>{{ $member->name }}</h3>@if ($member->journals)<p class="person-journals"><svg class="icon"><use href="#i-book"/></svg> {{ $member->journals }}</p>@endif @if ($member->sinta_url || $member->scopus_url || $member->orcid_url || $member->google_scholar_url || $member->others_url)<div class="person-links" aria-label="Profil akademik">@if ($member->sinta_url)<a href="{{ $member->sinta_url }}" target="_blank" rel="noopener noreferrer">SINTA</a>@endif @if ($member->scopus_url)<a href="{{ $member->scopus_url }}" target="_blank" rel="noopener noreferrer">Scopus</a>@endif @if ($member->orcid_url)<a href="{{ $member->orcid_url }}" target="_blank" rel="noopener noreferrer">ORCID</a>@endif @if ($member->google_scholar_url)<a href="{{ $member->google_scholar_url }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>@endif @if ($member->others_url)<a href="{{ $member->others_url }}" target="_blank" rel="noopener noreferrer">Others</a>@endif</div>@endif</article>
                 @endforeach
             </div>
         </div></section>
@@ -70,7 +69,7 @@
     <dialog id="manager-dialog" class="manager-dialog" data-open-on-load="{{ $errors->managerApplication->any() ? 'true' : 'false' }}" aria-labelledby="manager-dialog-title">
         <button type="button" class="dialog-close" id="close-manager-form" aria-label="Tutup form pengelola">×</button>
         <div class="manager-dialog-header">
-            <h2 id="manager-dialog-title">Form Pengelola Jurnal</h2>
+            <h2 id="manager-dialog-title">Form Pendaftaran Sebagai Manajer, Editor, dan/atau Reviewer</h2>
             <p class="manager-dialog-subtitle">Lengkapi data di bawah ini untuk mendaftar sebagai pengelola, editor, atau reviewer jurnal.</p>
         </div>
         @if ($errors->managerApplication->any())
@@ -268,14 +267,19 @@
                 <legend>Link Pengindex</legend>
                 <div class="manager-grid-2">
                     <div class="manager-field">
-                        <label for="rj-scopus">Scopus</label>
-                        <input id="rj-scopus" type="url" name="indexing_links[scopus]" value="{{ old('indexing_links.scopus') }}" maxlength="2048" placeholder="https://www.scopus.com/...">
-                        @error('indexing_links.scopus', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
+                        <label for="rj-garuda">Garuda</label>
+                        <input id="rj-garuda" type="url" name="indexing_links[garuda]" value="{{ old('indexing_links.garuda') }}" maxlength="2048" placeholder="https://garuda.kemdiktisaintek.go.id/...">
+                        @error('indexing_links.garuda', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
                     <div class="manager-field">
                         <label for="rj-sinta">SINTA</label>
-                        <input id="rj-sinta" type="url" name="indexing_links[sinta]" value="{{ old('indexing_links.sinta') }}" maxlength="2048" placeholder="https://sinta.kemdikbud.go.id/...">
+                        <input id="rj-sinta" type="url" name="indexing_links[sinta]" value="{{ old('indexing_links.sinta') }}" maxlength="2048" placeholder="https://sinta.kemdiktisaintek.go.id/...">
                         @error('indexing_links.sinta', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
+                    </div>
+                    <div class="manager-field">
+                        <label for="rj-scopus">Scopus</label>
+                        <input id="rj-scopus" type="url" name="indexing_links[scopus]" value="{{ old('indexing_links.scopus') }}" maxlength="2048" placeholder="https://www.scopus.com/...">
+                        @error('indexing_links.scopus', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
                     <div class="manager-field">
                         <label for="rj-wos">Web of Science (WOS)</label>
@@ -283,15 +287,15 @@
                         @error('indexing_links.wos', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
                     <div class="manager-field">
-                        <label for="rj-scholar">Google Scholar</label>
-                        <input id="rj-scholar" type="url" name="indexing_links[google_scholar]" value="{{ old('indexing_links.google_scholar') }}" maxlength="2048" placeholder="https://scholar.google.com/...">
-                        @error('indexing_links.google_scholar', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
+                        <label for="rj-copernicus">Copernicus</label>
+                        <input id="rj-copernicus" type="url" name="indexing_links[copernicus]" value="{{ old('indexing_links.copernicus') }}" maxlength="2048" placeholder="https://journals.indexcopernicus.com/...">
+                        @error('indexing_links.copernicus', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
-                </div>
-                <div class="manager-field">
-                    <label for="rj-garuda">Garuda</label>
-                    <input id="rj-garuda" type="url" name="indexing_links[garuda]" value="{{ old('indexing_links.garuda') }}" maxlength="2048" placeholder="https://garuda.kemdikbud.go.id/...">
-                    @error('indexing_links.garuda', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
+                    <div class="manager-field">
+                        <label for="rj-others">Others</label>
+                        <input id="rj-others" type="url" name="indexing_links[others]" value="{{ old('indexing_links.others') }}" maxlength="2048" placeholder="https://...">
+                        @error('indexing_links.others', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
+                    </div>
                 </div>
             </fieldset>
             <div class="manager-grid-2">

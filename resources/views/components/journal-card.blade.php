@@ -1,13 +1,10 @@
 @props(['journal', 'isReputablePage' => false])
 @php
-    $indexOrder = $isReputablePage
-        ? ['scopus' => 'Scopus', 'wos' => 'Web of Science', 'sinta' => 'SINTA', 'google_scholar' => 'Google Scholar', 'garuda' => 'Garuda']
-        : ['sinta' => 'SINTA', 'google_scholar' => 'Google Scholar', 'garuda' => 'Garuda', 'scopus' => 'Scopus', 'wos' => 'Web of Science'];
-    $journalIndexLinks = collect($indexOrder)
-        ->filter(fn (string $label, string $key): bool => filled($journal->indexing_links[$key] ?? null))
-        ->take(3);
+    $allIndexLinks = collect(\App\Models\Journal::INDEXING_OPTIONS)
+        ->filter(fn (string $label, string $key): bool => filled($journal->indexing_links[$key] ?? null));
+    $journalIndexLinks = $isReputablePage ? $allIndexLinks : $allIndexLinks->take(3);
 @endphp
-<article class="journal-card" data-category="{{ $journal->category?->name }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
+<article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $allIndexLinks->keys()->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
     <img src="{{ $journal->cover ? Storage::disk('public')->url($journal->cover) : asset('images/journal-dummy.jpg') }}" alt="Sampul {{ $journal->title }}" class="journal-cover" loading="lazy">
     <div class="journal-info">
         <div class="journal-meta">
