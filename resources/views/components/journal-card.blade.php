@@ -1,36 +1,37 @@
 @props(['journal', 'isReputablePage' => false])
 @php
-    $allIndexLinks = collect(\App\Models\Journal::INDEXING_OPTIONS)
+    $journalIndexLinks = collect(\App\Models\Journal::INDEXING_OPTIONS)
         ->filter(fn (string $label, string $key): bool => filled($journal->indexing_links[$key] ?? null));
-    $journalIndexLinks = $isReputablePage ? $allIndexLinks : $allIndexLinks->take(3);
 @endphp
-<article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $allIndexLinks->keys()->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
-    <img src="{{ $journal->cover ? Storage::disk('public')->url($journal->cover) : asset('images/journal-dummy.jpg') }}" alt="Sampul {{ $journal->title }}" class="journal-cover" loading="lazy">
-    <div class="journal-info">
-        <div class="journal-meta">
-            <span>{{ $journal->code }}</span>
-            <small>{{ $journal->issn ?: 'OJS Portal' }}</small>
-        </div>
-        <h2>{{ $journal->title }}</h2>
-        <p>{{ $journal->description }}</p>
-        @if ($journalIndexLinks->isNotEmpty())
-            <div class="journal-index-links" aria-label="Link pengindeks">
-                @foreach ($journalIndexLinks as $key => $label)
-                    <a href="{{ $journal->indexing_links[$key] }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
-                @endforeach
+<article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $journalIndexLinks->keys()->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
+    <div class="journal-top">
+        <img src="{{ $journal->cover ? Storage::disk('public')->url($journal->cover) : asset('images/journal-dummy.jpg') }}" alt="Sampul {{ $journal->title }}" class="journal-cover" loading="lazy">
+        <div class="journal-info">
+            <div class="journal-meta">
+                <span>{{ $journal->code }}</span>
+                <small>{{ $journal->issn ?: 'OJS Portal' }}</small>
             </div>
-        @endif
-        <div class="journal-actions">
-            @if ($journal->journal_url)
-                <a class="outline-button" href="{{ $journal->journal_url }}" target="_blank" rel="noopener noreferrer">Selengkapnya</a>
-            @else
-                <button class="outline-button" data-detail-title="{{ $journal->title }}" data-detail-description="{{ $journal->description }}" data-detail-category="{{ $journal->category?->name }}">Selengkapnya</button>
-            @endif
-            @if ($journal->ojs_url)
-                <a class="solid-button" href="{{ $journal->ojs_url }}" target="_blank" rel="noopener noreferrer">Kunjungi</a>
-            @else
-                <button class="solid-button" data-notice="Alamat {{ $isReputablePage ? 'current journal' : 'OJS' }} untuk {{ $journal->code }} belum ditambahkan.">Kunjungi</button>
-            @endif
+            <h2>{{ $journal->title }}</h2>
+            <p>{{ $journal->description }}</p>
         </div>
+    </div>
+    @if ($journalIndexLinks->isNotEmpty())
+        <div class="journal-index-links" aria-label="Link pengindeks">
+            @foreach ($journalIndexLinks as $key => $label)
+                <a href="{{ $journal->indexing_links[$key] }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+            @endforeach
+        </div>
+    @endif
+    <div class="journal-actions">
+        @if ($journal->journal_url)
+            <a class="outline-button" href="{{ $journal->journal_url }}" target="_blank" rel="noopener noreferrer">Selengkapnya</a>
+        @else
+            <button class="outline-button" data-detail-title="{{ $journal->title }}" data-detail-description="{{ $journal->description }}" data-detail-category="{{ $journal->category?->name }}">Selengkapnya</button>
+        @endif
+        @if ($journal->ojs_url)
+            <a class="solid-button" href="{{ $journal->ojs_url }}" target="_blank" rel="noopener noreferrer">Kunjungi</a>
+        @else
+            <button class="solid-button" data-notice="Alamat {{ $isReputablePage ? 'current journal' : 'OJS' }} untuk {{ $journal->code }} belum ditambahkan.">Kunjungi</button>
+        @endif
     </div>
 </article>

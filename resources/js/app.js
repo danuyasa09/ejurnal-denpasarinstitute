@@ -275,23 +275,6 @@ document.querySelectorAll('[data-notice]').forEach((button) => button.addEventLi
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
 }));
-const navDropdowns = [...document.querySelectorAll('.nav-dropdown')];
-const closeNavDropdowns = () => {
-    navDropdowns.forEach((dropdown) => {
-        dropdown.classList.remove('open');
-        dropdown.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
-    });
-};
-navDropdowns.forEach((dropdown) => {
-    const trigger = dropdown.querySelector('.nav-dropdown-trigger');
-    trigger?.addEventListener('click', (event) => {
-        event.stopPropagation();
-        const isOpen = !dropdown.classList.contains('open');
-        closeNavDropdowns();
-        dropdown.classList.toggle('open', isOpen);
-        trigger.setAttribute('aria-expanded', String(isOpen));
-    });
-});
 const applyTeamRoleFilter = (role) => {
     const roleButton = document.querySelector(`.team-filters [data-role="${role}"]`);
     if (roleButton) {
@@ -301,7 +284,6 @@ const applyTeamRoleFilter = (role) => {
 document.querySelectorAll('[data-nav-role]').forEach((link) => link.addEventListener('click', (event) => {
     const role = link.dataset.navRole;
     const teamSection = document.querySelector('#pengelola');
-    closeNavDropdowns();
     document.querySelector('.main-nav')?.classList.remove('open');
     document.querySelector('.mobile-toggle')?.setAttribute('aria-expanded', 'false');
     if (teamSection && role) {
@@ -318,8 +300,7 @@ document.querySelector('.mobile-toggle').addEventListener('click', (event) => {
     const open = document.querySelector('.main-nav').classList.toggle('open');
     event.currentTarget.setAttribute('aria-expanded', String(open));
 });
-document.querySelectorAll('.main-nav > a').forEach((link) => link.addEventListener('click', () => {
-    closeNavDropdowns();
+document.querySelectorAll('.main-nav a').forEach((link) => link.addEventListener('click', () => {
     document.querySelector('.main-nav').classList.remove('open');
     document.querySelector('.mobile-toggle').setAttribute('aria-expanded', 'false');
 }));
@@ -363,7 +344,7 @@ const navTranslations = {
     'Reputable Jurnal': 'Reputable Journals',
 };
 function translateNavLinks(language) {
-    document.querySelectorAll('.main-nav > a, .main-nav .nav-link-label').forEach((link) => {
+    document.querySelectorAll('.main-nav a').forEach((link) => {
         link.dataset.originalLabel ??= link.textContent.trim();
         link.textContent = language === 'en' ? (navTranslations[link.dataset.originalLabel] || link.dataset.originalLabel) : link.dataset.originalLabel;
     });
@@ -452,7 +433,7 @@ const languageLabels = {
         '.team-filters [data-role="all"]': `Semua (${document.querySelectorAll('.person-card').length})`,
         '.team-filters [data-role="Editor"]': `Editor (${document.querySelectorAll('.person-card.is-editor').length})`,
         '.team-filters [data-role="Reviewer"]': `Reviewer (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
-        '#open-manager-form': 'Daftar sebagai Pengelola',
+        '#open-manager-form': 'Daftar',
         '#open-reputable-form': 'Ajukan Jurnal',
         '.footer-grid > div:nth-child(2) h3': 'Tautan Penting',
         '.footer-grid > div:nth-child(3) h3': 'Navigasi Portal',
@@ -538,7 +519,7 @@ const languageLabels = {
         '.team-filters [data-role="all"]': `All (${document.querySelectorAll('.person-card').length})`,
         '.team-filters [data-role="Editor"]': `Editors (${document.querySelectorAll('.person-card.is-editor').length})`,
         '.team-filters [data-role="Reviewer"]': `Reviewers (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
-        '#open-manager-form': 'Apply as Manager',
+        '#open-manager-form': 'Register',
         '#open-reputable-form': 'Submit a Journal',
         '.footer-grid > div:nth-child(2) h3': 'Useful Links',
         '.footer-grid > div:nth-child(3) h3': 'Portal Navigation',
@@ -688,15 +669,11 @@ document.addEventListener('click', (event) => {
         languageMenu.classList.remove('open');
         languageTrigger.setAttribute('aria-expanded', 'false');
     }
-    if (!event.target.closest('.nav-dropdown')) {
-        closeNavDropdowns();
-    }
 });
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         languageMenu.classList.remove('open');
         languageTrigger.setAttribute('aria-expanded', 'false');
-        closeNavDropdowns();
     }
 });
 const themeToggle = document.querySelector('.theme-toggle');

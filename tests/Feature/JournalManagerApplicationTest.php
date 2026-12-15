@@ -33,7 +33,7 @@ class JournalManagerApplicationTest extends TestCase
             ->assertSee('id="manager-dialog"', false)
             ->assertSee('Form Pendaftaran Sebagai Manajer, Editor, dan/atau Reviewer')
             ->assertSee('id="empty-reset-catalog"', false)
-            ->assertSee('Daftar sebagai Pengelola')
+            ->assertSee('Daftar')
             ->assertDontSee('PORTAL AKADEMIK')
             ->assertDontSee('KATALOG PUBLIKASI')
             ->assertDontSee('JURNAL MANAJEMEN')
