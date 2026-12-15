@@ -336,6 +336,22 @@ html[data-theme="dark"] .manager-alert-success { border-color: #2c7a51; backgrou
 html[data-theme="dark"] .manager-alert-error { border-color: #7c2b35; background: #361419; color: #ffb3ba; }
 html[data-theme="dark"] .field-error { color: #ff8e99; }
 
+.submission-search-wrap { margin-top: 16px; }
+.submission-journal-list { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; margin-top: 14px; padding-right: 4px; }
+.submission-journal-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
+.submission-journal-item:hover { border-color: var(--blue); background: var(--surface); transform: translateY(-1px); }
+.submission-journal-item[hidden] { display: none; }
+.submission-journal-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.submission-journal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .74rem; }
+.submission-journal-code { padding: 2px 8px; border-radius: 999px; background: var(--blue-deep); color: #ffffff; font-weight: 700; letter-spacing: .02em; }
+.submission-journal-issn { color: var(--muted); font-weight: 500; }
+.submission-journal-category { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 500; }
+.submission-journal-title { font-size: .95rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.submission-journal-cta { flex-shrink: 0; font-size: .8rem; font-weight: 600; color: var(--blue-deep); white-space: nowrap; }
+.submission-empty { margin-top: 14px; padding: 18px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; font-size: .875rem; color: var(--muted); }
+html[data-theme="dark"] .submission-journal-cta { color: #7cc0ff; }
+.submission-dialog .manager-form-actions { margin-top: 18px; }
+
 /* Responsive */
 @media (min-width: 1500px) { .site-container { width: min(1250px, calc(100% - 80px)); } }
 @media (min-width: 901px) and (max-width: 1180px) {
