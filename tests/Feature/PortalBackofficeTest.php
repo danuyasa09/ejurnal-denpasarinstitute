@@ -150,6 +150,8 @@ class PortalBackofficeTest extends TestCase
             ->assertSee('Tourism &amp; Hospitality', false)
             ->assertSee('Interdisciplinary')
             ->assertSee('Culture &amp; Anthropology', false)
+            ->assertSee('data-catalog-indexer="all"', false)
+            ->assertSee('data-catalog-indexer="sinta"', false)
             ->assertDontSee('class="reputable-page"', false)
             ->assertDontSee('id="reputable-dialog"', false);
     }

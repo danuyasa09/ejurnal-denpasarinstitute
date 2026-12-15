@@ -47,6 +47,7 @@ if (heroBackgrounds.length === 2 && backgroundImages.length > 0 && !window.match
 }
 const search = document.querySelector('#journal-search');
 let category = 'Semua Bidang';
+let catalogIndexer = 'all';
 let page = 1;
 const pageSize = 9;
 
@@ -58,8 +59,12 @@ function keepCatalogInView() {
 
 function renderCatalog() {
     const query = search.value.trim().toLocaleLowerCase('id');
-    const matches = cards.filter((card) => (category === 'Semua Bidang' || card.dataset.category === category)
-        && card.dataset.title.toLocaleLowerCase('id').includes(query));
+    const matches = cards.filter((card) => {
+        const indexers = (card.dataset.indexers || '').split(/\s+/).filter(Boolean);
+        return (category === 'Semua Bidang' || card.dataset.category === category)
+            && (catalogIndexer === 'all' || indexers.includes(catalogIndexer))
+            && card.dataset.title.toLocaleLowerCase('id').includes(query);
+    });
     const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(page, pageCount);
     cards.forEach((card) => { card.hidden = true; });
@@ -72,6 +77,8 @@ function renderCatalog() {
         : `Menampilkan ${start}–${end} dari ${matches.length} jurnal.`;
     const allCategoriesButton = document.querySelector('[data-category="Semua Bidang"]');
     if (allCategoriesButton) allCategoriesButton.textContent = isEnglish ? 'All Fields' : 'Semua Bidang';
+    const allCatalogIndexersButton = document.querySelector('[data-catalog-indexer="all"]');
+    if (allCatalogIndexersButton) allCatalogIndexersButton.textContent = isEnglish ? 'All Indexers' : 'Semua Pengindex';
     document.querySelector('#previous-page').textContent = isEnglish ? '‹ Previous' : '‹ Sebelum';
     document.querySelector('#next-page').textContent = isEnglish ? 'Next ›' : 'Lanjut ›';
     document.querySelectorAll('.team-filters [data-role]').forEach((button) => {
@@ -119,8 +126,25 @@ document.querySelectorAll('[data-category].chip').forEach((button) => {
         renderCatalog();
     });
 });
+document.querySelectorAll('[data-catalog-indexer].chip').forEach((button) => {
+    button.addEventListener('click', () => {
+        catalogIndexer = button.dataset.catalogIndexer;
+        page = 1;
+        document.querySelectorAll('[data-catalog-indexer].chip').forEach((chip) => {
+            chip.classList.toggle('selected', chip === button);
+            chip.setAttribute('aria-pressed', String(chip === button));
+        });
+        renderCatalog();
+    });
+});
 document.querySelector('#reset-filters').addEventListener('click', () => {
     search.value = '';
+    catalogIndexer = 'all';
+    document.querySelectorAll('[data-catalog-indexer].chip').forEach((chip) => {
+        const isAll = chip.dataset.catalogIndexer === 'all';
+        chip.classList.toggle('selected', isAll);
+        chip.setAttribute('aria-pressed', String(isAll));
+    });
     document.querySelector('[data-category="Semua Bidang"]').click();
 });
 document.querySelector('#empty-reset-catalog')?.addEventListener('click', () => {
@@ -413,7 +437,8 @@ const languageLabels = {
         '#empty-reset-reputable': 'Tampilkan semua jurnal',
         '#empty-open-reputable': 'Ajukan Jurnal',
         '.search-field input': 'Cari jurnal berdasarkan judul, singkatan, atau ISSN...',
-        '.catalog .category-row > strong': 'Kategori:',
+        '.catalog .category-row:nth-of-type(1) > strong': 'Kategori:',
+        '.catalog .category-row:nth-of-type(2) > strong': 'Pengindex:',
         '.reputable-page .category-row > strong': 'Pengindex:',
         '[data-category="Semua Bidang"]': 'Semua Bidang',
         '#reset-filters': 'Reset Filter',
@@ -498,7 +523,8 @@ const languageLabels = {
         '#empty-reset-reputable': 'Show all journals',
         '#empty-open-reputable': 'Submit a Journal',
         '.search-field input': 'Search journals by title, abbreviation, or ISSN...',
-        '.catalog .category-row > strong': 'Category:',
+        '.catalog .category-row:nth-of-type(1) > strong': 'Category:',
+        '.catalog .category-row:nth-of-type(2) > strong': 'Indexer:',
         '.reputable-page .category-row > strong': 'Indexer:',
         '[data-category="Semua Bidang"]': 'All Fields',
         '#reset-filters': 'Reset Filters',
