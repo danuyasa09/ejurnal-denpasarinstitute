@@ -23,7 +23,7 @@ class Journal extends Model
         'others' => 'Others',
     ];
 
-    protected $fillable = ['category_id', 'code', 'title', 'description', 'issn', 'publisher', 'official_email', 'indexing_links', 'journal_url', 'cover', 'ojs_url', 'is_reputable', 'sort_order', 'is_published'];
+    protected $fillable = ['category_id', 'code', 'title', 'description', 'issn', 'publisher', 'official_email', 'indexing_links', 'journal_url', 'cover', 'ojs_url', 'submission_url', 'is_reputable', 'sort_order', 'is_published'];
 
     protected function casts(): array
     {

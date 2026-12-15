@@ -265,8 +265,32 @@ function setupFormModal(dialogSelector, openSelector, closeSelectors) {
         modal.showModal();
     }
 }
+setupFormModal('#submission-dialog', '#open-submission-modal', ['#close-submission-modal', '#cancel-submission-modal']);
 setupFormModal('#manager-dialog', '#open-manager-form', ['#close-manager-form', '#cancel-manager-form']);
 setupFormModal('#reputable-dialog', '#open-reputable-form', ['#close-reputable-form', '#cancel-reputable-form']);
+const submissionSearch = document.querySelector('#submission-search');
+const submissionItems = [...document.querySelectorAll('#submission-journal-list .submission-journal-item')];
+const submissionEmpty = document.querySelector('#submission-empty');
+function filterSubmissionJournals() {
+    if (!submissionSearch) return;
+    const query = submissionSearch.value.trim().toLocaleLowerCase('id');
+    let visibleCount = 0;
+    submissionItems.forEach((item) => {
+        const matches = (item.dataset.title || '').toLocaleLowerCase('id').includes(query);
+        item.hidden = !matches;
+        if (matches) visibleCount++;
+    });
+    if (submissionEmpty) {
+        submissionEmpty.hidden = visibleCount > 0;
+    }
+}
+if (submissionSearch) {
+    submissionSearch.addEventListener('input', filterSubmissionJournals);
+    document.querySelector('#open-submission-modal')?.addEventListener('click', () => {
+        submissionSearch.value = '';
+        filterSubmissionJournals();
+    });
+}
 let toastTimer;
 document.querySelectorAll('[data-notice]').forEach((button) => button.addEventListener('click', () => {
     const toast = document.querySelector('#toast');
@@ -437,6 +461,12 @@ const languageLabels = {
         '#open-reputable-form': 'Ajukan Jurnal',
         '.footer-grid > div:nth-child(2) h3': 'Tautan Penting',
         '.footer-grid > div:nth-child(3) h3': 'Navigasi Portal',
+        '#submission-dialog-title': 'Pilih Jurnal untuk Kirim Naskah',
+        '#submission-dialog .manager-dialog-subtitle': 'Pilih salah satu jurnal yang tersedia di bawah ini untuk langsung menuju halaman jurnal tujuan.',
+        '#submission-search': 'Cari jurnal berdasarkan nama, singkatan, ISSN, atau bidang...',
+        '#submission-empty': 'Tidak ada jurnal yang sesuai dengan pencarian Anda.',
+        '#submission-portal-link': 'Portal OJS Utama ↗',
+        '#cancel-submission-modal': 'Tutup',
         '#manager-dialog-title': 'Form Pendaftaran Sebagai Manajer, Editor, dan/atau Reviewer',
         '#manager-dialog .manager-dialog-subtitle': 'Lengkapi data di bawah ini untuk mendaftar sebagai pengelola, editor, atau reviewer jurnal.',
         '#manager-dialog .manager-alert-error strong': 'Mohon periksa kembali isian berikut:',
@@ -523,6 +553,12 @@ const languageLabels = {
         '#open-reputable-form': 'Submit a Journal',
         '.footer-grid > div:nth-child(2) h3': 'Useful Links',
         '.footer-grid > div:nth-child(3) h3': 'Portal Navigation',
+        '#submission-dialog-title': 'Choose a Journal to Submit',
+        '#submission-dialog .manager-dialog-subtitle': 'Select one of the available journals below to open its journal page.',
+        '#submission-search': 'Search journals by name, abbreviation, ISSN, or field...',
+        '#submission-empty': 'No journals match your search.',
+        '#submission-portal-link': 'Main OJS Portal ↗',
+        '#cancel-submission-modal': 'Close',
         '#manager-dialog-title': 'Manager, Editor, and/or Reviewer Registration Form',
         '#manager-dialog .manager-dialog-subtitle': 'Complete the information below to apply as a journal manager, editor, or reviewer.',
         '#manager-dialog .manager-alert-error strong': 'Please review the following fields:',
@@ -638,6 +674,9 @@ function applyLanguage(language) {
     document.querySelectorAll('#manager-dialog .choice-grid .choice-item span').forEach((element) => {
         const source = element.dataset.sourceText ??= element.textContent.trim();
         element.textContent = language === 'en' ? (source === 'Editor' ? 'Editor' : source === 'Reviewer' ? 'Reviewer' : source) : source;
+    });
+    document.querySelectorAll('#submission-journal-list .submission-journal-cta').forEach((element) => {
+        element.textContent = language === 'en' ? 'Open Journal ↗' : 'Buka Jurnal ↗';
     });
     document.querySelectorAll('[data-notice]').forEach((button) => {
         button.dataset.noticeId ??= button.dataset.notice;

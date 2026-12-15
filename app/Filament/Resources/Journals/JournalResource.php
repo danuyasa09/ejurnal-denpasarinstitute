@@ -72,7 +72,7 @@ class JournalResource extends Resource
                         TextInput::make('indexing_links.others')->label('Link Others')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
                     ]),
                 Section::make('Konten & Tautan Jurnal')
-                    ->description('Tautan untuk tombol Selengkapnya dan Kunjungi, deskripsi, serta sampul jurnal.')
+                    ->description('Tautan untuk tombol Selengkapnya, Kunjungi, dan Kirim Naskah, deskripsi, serta sampul jurnal.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('journal_url')
@@ -89,6 +89,14 @@ class JournalResource extends Resource
                             ->maxLength(2048)
                             ->placeholder('https://ejournal.../issue/current')
                             ->helperText('Dibuka saat tombol Kunjungi diklik.'),
+                        TextInput::make('submission_url')
+                            ->label('Link Kirim Naskah')
+                            ->url()
+                            ->rules(['nullable', 'url:http,https'])
+                            ->maxLength(2048)
+                            ->placeholder('https://ejournal.../about/submissions')
+                            ->helperText('Dibuka saat jurnal dipilih dari modal Kirim Naskah (opsional; jika kosong akan memakai Link Jurnal / Link Current Jurnal).')
+                            ->columnSpanFull(),
                         Textarea::make('description')->label('Deskripsi Jurnal')->required()->rows(5)->maxLength(10000)->columnSpanFull(),
                         FileUpload::make('cover')->label('Unggah cover jurnal')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('journals')->visibility('public')->columnSpanFull(),
                     ]),

@@ -32,7 +32,7 @@
         @php($heroBackgrounds = $settings->heroBackgroundUrls())
         <section class="hero" data-background-images='@json($heroBackgrounds, JSON_UNESCAPED_SLASHES)'>
             <div class="hero-background hero-background-current is-active" aria-hidden="true" style="background-image: url('{{ $heroBackgrounds[0] }}')"></div><div class="hero-background hero-background-next" aria-hidden="true"></div>
-            <div class="hero-content site-container"><div class="hero-copy"><h1>{{ $settings->hero_title }}</h1><p>{{ $settings->hero_subtitle }}</p><div class="flex flex-wrap gap-3"><a class="button button-white" href="#jurnal"><svg class="icon"><use href="#i-book"/></svg> Jelajahi Jurnal</a>@if ($settings->submission_url)<a class="button button-accent" href="{{ $settings->submission_url }}" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-send"/></svg> Kirim Naskah</a>@else<button class="button button-accent" data-notice="Tautan pengiriman naskah belum tersedia."><svg class="icon"><use href="#i-send"/></svg> Kirim Naskah</button>@endif</div><small>{{ $settings->hero_note }}</small></div></div>
+            <div class="hero-content site-container"><div class="hero-copy"><h1>{{ $settings->hero_title }}</h1><p>{{ $settings->hero_subtitle }}</p><div class="flex flex-wrap gap-3"><a class="button button-white" href="#jurnal"><svg class="icon"><use href="#i-book"/></svg> Jelajahi Jurnal</a><button type="button" class="button button-accent" id="open-submission-modal"><svg class="icon"><use href="#i-send"/></svg> Kirim Naskah</button></div><small>{{ $settings->hero_note }}</small></div></div>
         </section>
         <section id="jurnal" class="catalog site-container" aria-label="Katalog jurnal">
             <div class="section-heading"><h2>Jelajahi Jurnal</h2><p>Temukan publikasi ilmiah sesuai bidang minat Anda.</p></div>
@@ -67,6 +67,66 @@
     <footer id="kontak"><div class="site-container footer-grid"><div><x-portal-brand :settings="$settings" /><p>{{ $settings->footer_description }}</p><a href="#kontak"><svg class="icon red-icon"><use href="#i-pin"/></svg> {{ $settings->location }}</a><a href="mailto:{{ $settings->email }}"><svg class="icon red-icon"><use href="#i-mail"/></svg> {{ $settings->email }}</a></div><div><h3>Tautan Penting</h3><div class="footer-links">@foreach ($links->get('footer_important', collect()) as $link)<a href="{{ $link->resolveNavigationUrl($reputablePage ?? false) }}">{{ $link->label }}</a>@endforeach</div></div><div><h3>Navigasi Portal</h3>@foreach ($links->get('footer_navigation', collect()) as $link)<a href="{{ $link->resolveNavigationUrl($reputablePage ?? false) }}">{{ $link->label }}</a>@endforeach</div><div><p>{{ $settings->footer_note }}</p></div></div><div class="copyright">© {{ date('Y') }} {{ $settings->site_name }}. Semua Hak Cipta Dilindungi.</div></footer>
     <dialog id="detail-dialog"><button class="dialog-close" aria-label="Tutup detail">×</button><h2 id="detail-title"></h2><p id="detail-category"></p><p id="detail-description"></p></dialog>
     @if ($showHomePage ?? true)
+    <dialog id="submission-dialog" class="manager-dialog submission-dialog" aria-labelledby="submission-dialog-title">
+        <button type="button" class="dialog-close" id="close-submission-modal" aria-label="Tutup daftar jurnal kirim naskah">×</button>
+        <div class="manager-dialog-header">
+            <h2 id="submission-dialog-title">Pilih Jurnal untuk Kirim Naskah</h2>
+            <p class="manager-dialog-subtitle">Pilih salah satu jurnal yang tersedia di bawah ini untuk langsung menuju halaman jurnal tujuan.</p>
+        </div>
+        <div class="submission-search-wrap">
+            <label class="search-field">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="submission-search" type="search" placeholder="Cari jurnal berdasarkan nama, singkatan, ISSN, atau bidang..." aria-label="Cari jurnal tujuan pengiriman naskah">
+            </label>
+        </div>
+        <div class="submission-journal-list" id="submission-journal-list">
+            @forelse ($formJournals as $submissionJournal)
+                @php($submissionTargetUrl = $submissionJournal->submission_url ?: $submissionJournal->journal_url ?: $submissionJournal->ojs_url ?: $settings->submission_url)
+                @if ($submissionTargetUrl)
+                    <a class="submission-journal-item" href="{{ $submissionTargetUrl }}" target="_blank" rel="noopener noreferrer" data-title="{{ $submissionJournal->title }} {{ $submissionJournal->code }} {{ $submissionJournal->issn }} {{ $submissionJournal->category?->name }}">
+                        <div class="submission-journal-main">
+                            <div class="submission-journal-meta">
+                                <span class="submission-journal-code">{{ $submissionJournal->code }}</span>
+                                @if ($submissionJournal->issn)
+                                    <span class="submission-journal-issn">ISSN {{ $submissionJournal->issn }}</span>
+                                @endif
+                                @if ($submissionJournal->category)
+                                    <span class="submission-journal-category">{{ $submissionJournal->category->name }}</span>
+                                @endif
+                            </div>
+                            <strong class="submission-journal-title">{{ $submissionJournal->title }}</strong>
+                        </div>
+                        <span class="submission-journal-cta">Buka Jurnal ↗</span>
+                    </a>
+                @else
+                    <button type="button" class="submission-journal-item" data-notice="Alamat jurnal untuk {{ $submissionJournal->code }} belum tersedia." data-title="{{ $submissionJournal->title }} {{ $submissionJournal->code }} {{ $submissionJournal->issn }} {{ $submissionJournal->category?->name }}">
+                        <div class="submission-journal-main">
+                            <div class="submission-journal-meta">
+                                <span class="submission-journal-code">{{ $submissionJournal->code }}</span>
+                                @if ($submissionJournal->issn)
+                                    <span class="submission-journal-issn">ISSN {{ $submissionJournal->issn }}</span>
+                                @endif
+                                @if ($submissionJournal->category)
+                                    <span class="submission-journal-category">{{ $submissionJournal->category->name }}</span>
+                                @endif
+                            </div>
+                            <strong class="submission-journal-title">{{ $submissionJournal->title }}</strong>
+                        </div>
+                        <span class="submission-journal-cta">Buka Jurnal ↗</span>
+                    </button>
+                @endif
+            @empty
+                <p class="submission-empty">Belum ada jurnal yang tersedia.</p>
+            @endforelse
+        </div>
+        <p class="submission-empty" id="submission-empty" hidden>Tidak ada jurnal yang sesuai dengan pencarian Anda.</p>
+        <div class="manager-form-actions">
+            @if ($settings->submission_url)
+                <a href="{{ $settings->submission_url }}" target="_blank" rel="noopener noreferrer" class="button button-outline" id="submission-portal-link">Portal OJS Utama ↗</a>
+            @endif
+            <button type="button" class="button button-blue" id="cancel-submission-modal">Tutup</button>
+        </div>
+    </dialog>
     <dialog id="manager-dialog" class="manager-dialog" data-open-on-load="{{ $errors->managerApplication->any() ? 'true' : 'false' }}" aria-labelledby="manager-dialog-title">
         <button type="button" class="dialog-close" id="close-manager-form" aria-label="Tutup form pengelola">×</button>
         <div class="manager-dialog-header">
