@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Journal;
+use App\Models\Partner;
 use App\Models\PortalLink;
 use App\Models\SiteSetting;
 use App\Models\TeamMember;
@@ -91,5 +92,27 @@ class PortalSeeder extends Seeder
             }
         }
         PortalLink::where('placement', 'header')->whereIn('label', ['Daftar Jurnal', 'Crashiding', 'Jurnal Manajemen', 'Reputable Jurnal'])->delete();
+
+        foreach ([
+            ['The Hotel School', 'MITRA INDUSTRI', 1, 0],
+            ['Four Star by Trans Hotel', 'MITRA INDUSTRI', 1, 1],
+            ['Ausbildung', 'MITRA INDUSTRI', 1, 2],
+            ['Amnaya Resort Bali', 'MITRA INDUSTRI', 1, 3],
+            ['Marriott International', 'MITRA INDUSTRI', 1, 4],
+            ['Denpasar Institute Press', 'MITRA AKADEMIK', 1, 5],
+            ['GCOM Education', 'MITRA INTERNASIONAL', 2, 0],
+            ['Bursa SDM Indonesia', 'MITRA INTERNASIONAL', 2, 1],
+            ['Bali Language Art & Culture', 'MITRA INTERNASIONAL', 2, 2],
+            ['TAFE', 'MITRA INTERNASIONAL', 2, 3],
+            ['The Hotel School Sydney', 'MITRA INTERNASIONAL', 2, 4],
+            ['Ausbildung Jerman', 'MITRA INTERNASIONAL', 2, 5],
+        ] as [$name, $category, $rowNumber, $sortOrder]) {
+            Partner::firstOrCreate(['name' => $name], [
+                'category' => $category,
+                'row_number' => $rowNumber,
+                'sort_order' => $sortOrder,
+                'is_published' => true,
+            ]);
+        }
     }
 }

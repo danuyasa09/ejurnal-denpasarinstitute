@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Journal;
+use App\Models\Partner;
 use App\Models\PortalLink;
 use App\Models\SiteSetting;
 use Illuminate\Contracts\View\View;
@@ -19,6 +20,7 @@ class ReputableJournalsPageController extends Controller
             'reputableJournals' => Journal::with('category')->where('is_published', true)->where('is_reputable', true)->orderBy('sort_order')->orderBy('id')->get(),
             'formJournals' => collect(),
             'members' => collect(),
+            'partners' => Partner::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'links' => PortalLink::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get()->groupBy('placement'),
             'showHomePage' => false,
             'reputablePage' => true,
