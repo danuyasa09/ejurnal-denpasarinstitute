@@ -55,10 +55,17 @@
             @if (session('manager_success'))
                 <div class="manager-alert manager-alert-success" role="status">{{ session('manager_success') }}</div>
             @endif
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($members as $member)
-                    <article class="person-card {{ $member->role === 'Editor' ? 'is-editor' : '' }}" data-person-role="{{ $member->role }}"><div class="avatar">@if ($member->photo)<img class="avatar-photo" src="{{ Storage::disk('public')->url($member->photo) }}" alt="{{ $member->name }}" loading="lazy">@else<span>{{ $member->initials }}</span><div class="avatar-shoulders"></div>@endif</div><span class="role-badge">{{ $member->role }}</span><h3>{{ $member->name }}</h3>@if ($member->journals)<p class="person-journals"><svg class="icon"><use href="#i-book"/></svg> {{ $member->journals }}</p>@endif @if ($member->sinta_url || $member->scopus_url || $member->orcid_url || $member->google_scholar_url || $member->others_url)<div class="person-links" aria-label="Profil akademik">@if ($member->sinta_url)<a href="{{ $member->sinta_url }}" target="_blank" rel="noopener noreferrer">SINTA</a>@endif @if ($member->scopus_url)<a href="{{ $member->scopus_url }}" target="_blank" rel="noopener noreferrer">Scopus</a>@endif @if ($member->orcid_url)<a href="{{ $member->orcid_url }}" target="_blank" rel="noopener noreferrer">ORCID</a>@endif @if ($member->google_scholar_url)<a href="{{ $member->google_scholar_url }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>@endif @if ($member->others_url)<a href="{{ $member->others_url }}" target="_blank" rel="noopener noreferrer">Others</a>@endif</div>@endif</article>
-                @endforeach
+            <div class="team-slider" id="team-slider">
+                <button type="button" class="team-slider-arrow team-slider-prev" id="team-prev" aria-label="Slide sebelumnya" hidden>‹</button>
+                <div class="team-slider-track" id="team-track">
+                    <div class="team-slide" id="team-grid">
+                        @foreach ($members as $member)
+                            <article class="person-card {{ $member->role === 'Editor' ? 'is-editor' : '' }}" data-person-role="{{ $member->role }}"><div class="avatar">@if ($member->photo)<img class="avatar-photo" src="{{ Storage::disk('public')->url($member->photo) }}" alt="{{ $member->name }}" loading="lazy">@else<span>{{ $member->initials }}</span><div class="avatar-shoulders"></div>@endif</div><span class="role-badge">{{ $member->role }}</span><h3>{{ $member->name }}</h3>@if ($member->journals)<p class="person-journals"><svg class="icon"><use href="#i-book"/></svg> {{ $member->journals }}</p>@endif @if ($member->sinta_url || $member->scopus_url || $member->orcid_url || $member->google_scholar_url || $member->others_url)<div class="person-links" aria-label="Profil akademik">@if ($member->sinta_url)<a href="{{ $member->sinta_url }}" target="_blank" rel="noopener noreferrer">SINTA</a>@endif @if ($member->scopus_url)<a href="{{ $member->scopus_url }}" target="_blank" rel="noopener noreferrer">Scopus</a>@endif @if ($member->orcid_url)<a href="{{ $member->orcid_url }}" target="_blank" rel="noopener noreferrer">ORCID</a>@endif @if ($member->google_scholar_url)<a href="{{ $member->google_scholar_url }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>@endif @if ($member->others_url)<a href="{{ $member->others_url }}" target="_blank" rel="noopener noreferrer">Others</a>@endif</div>@endif</article>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="button" class="team-slider-arrow team-slider-next" id="team-next" aria-label="Slide berikutnya" hidden>›</button>
+                <div class="team-slider-dots" id="team-dots" aria-label="Navigasi slide editor dan reviewer" hidden></div>
             </div>
         </div></section>
         @endif

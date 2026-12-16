@@ -228,14 +228,101 @@ if (reputableSearch) {
     });
     renderReputableCatalog();
 }
+const teamTrack = document.querySelector('#team-track');
+const teamPrev = document.querySelector('#team-prev');
+const teamNext = document.querySelector('#team-next');
+const teamDots = document.querySelector('#team-dots');
+const teamCards = [...document.querySelectorAll('[data-person-role]')];
+let teamRole = 'all';
+let teamLastCols = 0;
+
+function getTeamColumns() {
+    if (window.innerWidth < 601) return 1;
+    if (window.innerWidth < 1024) return 2;
+    return 4;
+}
+
+function getTeamSlideStep() {
+    return teamTrack ? teamTrack.clientWidth + 20 : 1;
+}
+
+function updateTeamSliderControls() {
+    if (!teamTrack || !teamDots) return;
+    const slides = [...teamTrack.querySelectorAll('.team-slide')];
+    const slideCount = slides.length;
+    const hasMultipleSlides = slideCount > 1;
+    if (teamPrev) teamPrev.hidden = !hasMultipleSlides;
+    if (teamNext) teamNext.hidden = !hasMultipleSlides;
+    teamDots.hidden = !hasMultipleSlides;
+    if (!hasMultipleSlides) return;
+    const activeIndex = Math.min(
+        slideCount - 1,
+        Math.max(0, Math.round(teamTrack.scrollLeft / getTeamSlideStep())),
+    );
+    if (teamPrev) teamPrev.disabled = activeIndex === 0;
+    if (teamNext) teamNext.disabled = activeIndex === slideCount - 1;
+    teamDots.querySelectorAll('.team-slider-dot').forEach((dot, index) => {
+        const isActive = index === activeIndex;
+        dot.classList.toggle('active', isActive);
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+    });
+}
+
+function renderTeamSlider() {
+    if (!teamTrack) return;
+    const cols = getTeamColumns();
+    teamLastCols = cols;
+    const perSlide = cols * 2;
+    const visibleCards = teamCards.filter((card) => teamRole === 'all' || card.dataset.personRole === teamRole);
+    teamCards.forEach((card) => { card.hidden = !visibleCards.includes(card); });
+    teamTrack.replaceChildren();
+    if (teamDots) teamDots.replaceChildren();
+    const slideCount = Math.max(1, Math.ceil(visibleCards.length / perSlide));
+    for (let slideIndex = 0; slideIndex < slideCount; slideIndex++) {
+        const slide = document.createElement('div');
+        slide.className = 'team-slide';
+        visibleCards.slice(slideIndex * perSlide, (slideIndex + 1) * perSlide).forEach((card) => slide.append(card));
+        teamTrack.append(slide);
+        if (teamDots && slideCount > 1) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'team-slider-dot';
+            dot.setAttribute('aria-label', `Slide ${slideIndex + 1}`);
+            dot.addEventListener('click', () => {
+                teamTrack.scrollTo({ left: slideIndex * getTeamSlideStep(), behavior: 'smooth' });
+            });
+            teamDots.append(dot);
+        }
+    }
+    teamTrack.scrollLeft = 0;
+    updateTeamSliderControls();
+}
+
+if (teamTrack) {
+    teamPrev?.addEventListener('click', () => {
+        teamTrack.scrollBy({ left: -getTeamSlideStep(), behavior: 'smooth' });
+    });
+    teamNext?.addEventListener('click', () => {
+        teamTrack.scrollBy({ left: getTeamSlideStep(), behavior: 'smooth' });
+    });
+    teamTrack.addEventListener('scroll', updateTeamSliderControls, { passive: true });
+    window.addEventListener('resize', () => {
+        if (getTeamColumns() !== teamLastCols) {
+            renderTeamSlider();
+        } else {
+            updateTeamSliderControls();
+        }
+    });
+    renderTeamSlider();
+}
+
 document.querySelectorAll('[data-role]').forEach((button) => button.addEventListener('click', () => {
+    teamRole = button.dataset.role;
     document.querySelectorAll('[data-role]').forEach((chip) => {
         chip.classList.toggle('selected', chip === button);
         chip.setAttribute('aria-pressed', String(chip === button));
     });
-    document.querySelectorAll('[data-person-role]').forEach((card) => {
-        card.hidden = button.dataset.role !== 'all' && card.dataset.personRole !== button.dataset.role;
-    });
+    renderTeamSlider();
 }));
 const dialog = document.querySelector('#detail-dialog');
 document.querySelectorAll('[data-detail-title]').forEach((button) => button.addEventListener('click', () => {
