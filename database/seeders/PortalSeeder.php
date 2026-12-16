@@ -81,7 +81,7 @@ class PortalSeeder extends Seeder
             TeamMember::firstOrCreate(['name' => $name], compact('initials', 'institution', 'journals', 'role') + ['sort_order' => $index]);
         }
         foreach ([
-            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Croshiding' => '#croshiding', 'Book Chapter' => '#book-chapter', 'Reputable Journal' => '/reputable-journals', 'Manajemen' => '#pengelola'],
+            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Croshiding' => '#croshiding', 'Book Chapter' => 'https://penerbityaguwipa.com/catalog', 'Reputable Journal' => '/reputable-journals', 'Manajemen' => '#pengelola'],
             'footer_important' => ['Denpasar Institute' => '#kontak', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Konsultan' => '#kontak', 'Bursa SDM' => '#kontak', 'GRCS Club' => '#kontak', 'Event' => '#kontak', 'Kontak Kami' => '#kontak'],
             'footer_navigation' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Portal Anggota' => '#kontak'],
         ] as $placement => $links) {
