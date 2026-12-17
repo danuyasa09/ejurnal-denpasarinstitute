@@ -151,7 +151,9 @@
                         </svg> Reset Filter</button></div>
             </div>
             <p class="results-text" id="result-count">{{ $journals->count() }} jurnal tersedia.</p>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" id="journal-grid">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" id="journal-grid"
+                data-auto-shuffle="{{ $settings->journal_auto_shuffle ? 'true' : 'false' }}"
+                data-shuffle-interval="{{ $settings->journalShuffleIntervalSeconds() * 1000 }}">
                 @foreach ($journals as $journal)
                     <x-journal-card :journal="$journal" />
                 @endforeach

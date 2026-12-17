@@ -23,6 +23,9 @@ class SiteSetting extends Model
         'submission_url',
         'member_url',
         'manager_url',
+        'journal_shuffle_on_load',
+        'journal_auto_shuffle',
+        'journal_shuffle_interval_seconds',
     ];
 
     /**
@@ -32,7 +35,18 @@ class SiteSetting extends Model
     {
         return [
             'hero_slides' => 'array',
+            'journal_shuffle_on_load' => 'boolean',
+            'journal_auto_shuffle' => 'boolean',
+            'journal_shuffle_interval_seconds' => 'integer',
         ];
+    }
+
+    /**
+     * Resolve a bounded auto-shuffle interval in seconds for the public catalog.
+     */
+    public function journalShuffleIntervalSeconds(): int
+    {
+        return max(2, min(120, (int) ($this->journal_shuffle_interval_seconds ?? 5)));
     }
 
     /**

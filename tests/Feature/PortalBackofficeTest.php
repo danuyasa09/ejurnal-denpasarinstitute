@@ -308,7 +308,8 @@ class PortalBackofficeTest extends TestCase
         $this->get('/admin/site-settings')
             ->assertOk()
             ->assertSee('Teks &amp; Slider Banner Utama (Hero)', false)
-            ->assertSee('Gambar slider hero');
+            ->assertSee('Gambar slider hero')
+            ->assertSee('Acak Katalog Jurnal');
         Livewire::test(EditSiteSetting::class)
             ->fillForm(['hero_title' => 'Judul dari Backoffice'])
             ->call('save')
@@ -316,6 +317,70 @@ class PortalBackofficeTest extends TestCase
         $this->get('/')->assertSee('Judul dari Backoffice');
         $this->assertFalse(SiteSettingResource::canCreate());
         $this->assertFalse(SiteSettingResource::canDelete($settings));
+    }
+
+    public function test_administrator_can_configure_catalog_shuffle_settings_from_backoffice(): void
+    {
+        $this->actingAs($this->administrator());
+        $settings = SiteSetting::findOrFail(1);
+
+        Livewire::test(EditSiteSetting::class, ['record' => $settings->getRouteKey()])
+            ->fillForm([
+                'journal_shuffle_on_load' => false,
+                'journal_auto_shuffle' => true,
+                'journal_shuffle_interval_seconds' => 12,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('site_settings', [
+            'id' => 1,
+            'journal_shuffle_on_load' => false,
+            'journal_auto_shuffle' => true,
+            'journal_shuffle_interval_seconds' => 12,
+        ]);
+
+        $expectedOrderedIds = Journal::query()
+            ->where('is_published', true)
+            ->where('is_reputable', false)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+
+        $homeResponse = $this->get('/')
+            ->assertOk()
+            ->assertSee('data-auto-shuffle="true"', false)
+            ->assertSee('data-shuffle-interval="12000"', false);
+
+        $this->assertSame($expectedOrderedIds, $homeResponse->viewData('journals')->pluck('id')->all());
+
+        Livewire::test(EditSiteSetting::class, ['record' => $settings->getRouteKey()])
+            ->fillForm([
+                'journal_auto_shuffle' => false,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-auto-shuffle="false"', false);
+
+        Livewire::test(EditSiteSetting::class, ['record' => $settings->getRouteKey()])
+            ->fillForm([
+                'journal_auto_shuffle' => true,
+                'journal_shuffle_interval_seconds' => 1,
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['journal_shuffle_interval_seconds']);
+
+        Livewire::test(EditSiteSetting::class, ['record' => $settings->getRouteKey()])
+            ->fillForm([
+                'journal_auto_shuffle' => true,
+                'journal_shuffle_interval_seconds' => 121,
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['journal_shuffle_interval_seconds']);
     }
 
     public function test_administrator_can_upload_hero_slider_images_and_render_them_on_home_page(): void

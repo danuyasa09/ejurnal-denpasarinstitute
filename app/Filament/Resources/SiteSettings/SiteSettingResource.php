@@ -8,8 +8,10 @@ use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
@@ -74,6 +76,33 @@ class SiteSettingResource extends Resource
                             ->visibility('public')
                             ->panelLayout('grid')
                             ->helperText('Unggah beberapa gambar untuk slider latar hero (maksimal 10 gambar). Urutan dapat digeser; jika diisi, gambar-gambar ini menggantikan slider bawaan.'),
+                    ]),
+                Section::make('Acak Katalog Jurnal')
+                    ->description('Atur pengacakan tampilan daftar jurnal pada halaman utama portal.')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('journal_shuffle_on_load')
+                            ->label('Acak urutan saat halaman dimuat')
+                            ->helperText('Jika nonaktif, urutan awal mengikuti Sort Order masing-masing jurnal.')
+                            ->default(true),
+                        Toggle::make('journal_auto_shuffle')
+                            ->label('Acak isi kartu otomatis berkala')
+                            ->helperText('Jika aktif, isi kartu jurnal di tiap kotak berganti otomatis tanpa refresh halaman.')
+                            ->live()
+                            ->default(true),
+                        TextInput::make('journal_shuffle_interval_seconds')
+                            ->label('Interval acak otomatis')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(2)
+                            ->maxValue(120)
+                            ->default(5)
+                            ->suffix('detik')
+                            ->required()
+                            ->disabled(fn (Get $get): bool => ! $get('journal_auto_shuffle'))
+                            ->dehydrated()
+                            ->helperText('Jeda waktu pergantian otomatis isi kartu (2–120 detik).')
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Kontak & Tautan Portal')
                     ->description('Alamat kontak institusi dan tautan tombol aksi portal.')

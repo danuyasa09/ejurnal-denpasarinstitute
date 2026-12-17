@@ -1,4 +1,5 @@
-const cards = [...document.querySelectorAll('.journal-card')];
+const journalGrid = document.querySelector('#journal-grid');
+const cards = journalGrid ? [...journalGrid.querySelectorAll('.journal-card')] : [];
 const heroBackgrounds = [...document.querySelectorAll('.hero-background')];
 const heroSection = document.querySelector('.hero');
 const backgroundImages = heroSection ? JSON.parse(heroSection.dataset.backgroundImages || '[]') : [];
@@ -57,14 +58,33 @@ function keepCatalogInView() {
     window.scrollTo({ top, behavior: 'smooth' });
 }
 
-function renderCatalog() {
+function getCatalogMatches() {
     const query = search.value.trim().toLocaleLowerCase('id');
-    const matches = cards.filter((card) => {
+
+    return cards.filter((card) => {
         const indexers = (card.dataset.indexers || '').split(/\s+/).filter(Boolean);
         return (category === 'Semua Bidang' || card.dataset.category === category)
             && (catalogIndexer === 'all' || indexers.includes(catalogIndexer))
             && card.dataset.title.toLocaleLowerCase('id').includes(query);
     });
+}
+
+let pendingSwapTimer = null;
+
+function setCardContentOpacity(card, opacityValue, transitionValue = '') {
+    [...card.children].forEach((child) => {
+        child.style.transition = transitionValue;
+        child.style.opacity = opacityValue;
+    });
+}
+
+function renderCatalog() {
+    if (pendingSwapTimer) {
+        clearTimeout(pendingSwapTimer);
+        pendingSwapTimer = null;
+    }
+    cards.forEach((card) => setCardContentOpacity(card, ''));
+    const matches = getCatalogMatches();
     const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(page, pageCount);
     cards.forEach((card) => { card.hidden = true; });
@@ -165,6 +185,103 @@ document.querySelector('#next-page').addEventListener('click', () => {
     renderCatalog();
     keepCatalogInView();
 });
+
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let isHoveringCatalogAction = false;
+
+journalGrid?.addEventListener('pointerover', (event) => {
+    isHoveringCatalogAction = Boolean(event.target.closest('a, button'));
+});
+journalGrid?.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget || !journalGrid.contains(event.relatedTarget)) {
+        isHoveringCatalogAction = false;
+        return;
+    }
+    isHoveringCatalogAction = Boolean(event.relatedTarget.closest('a, button'));
+});
+
+function shuffleArray(items) {
+    for (let index = items.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [items[index], items[randomIndex]] = [items[randomIndex], items[index]];
+    }
+}
+
+function applyShuffledCatalog(currentSliceSignature) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+        shuffleArray(cards);
+        const nextSliceSignature = getCatalogMatches()
+            .slice((page - 1) * pageSize, page * pageSize)
+            .map((card) => card.dataset.title)
+            .join('|');
+        if (nextSliceSignature !== currentSliceSignature) break;
+    }
+
+    const fragment = document.createDocumentFragment();
+    cards.forEach((card) => fragment.appendChild(card));
+    journalGrid.appendChild(fragment);
+
+    renderCatalog();
+}
+
+function isCatalogShufflePaused() {
+    return !journalGrid
+        || document.hidden
+        || isHoveringCatalogAction
+        || Boolean(document.querySelector('dialog[open]'))
+        || document.activeElement === search
+        || journalGrid.contains(document.activeElement);
+}
+
+function shuffleCatalogCards() {
+    if (isCatalogShufflePaused() || pendingSwapTimer) return;
+
+    const currentMatches = getCatalogMatches();
+    if (currentMatches.length <= 1) return;
+
+    const currentSliceSignature = currentMatches
+        .slice((page - 1) * pageSize, page * pageSize)
+        .map((card) => card.dataset.title)
+        .join('|');
+
+    if (reducedMotionQuery.matches) {
+        applyShuffledCatalog(currentSliceSignature);
+        return;
+    }
+
+    cards.forEach((card) => {
+        if (!card.hidden) {
+            setCardContentOpacity(card, '0', 'opacity .18s ease');
+        }
+    });
+
+    pendingSwapTimer = setTimeout(() => {
+        pendingSwapTimer = null;
+        if (isCatalogShufflePaused()) {
+            cards.forEach((card) => setCardContentOpacity(card, '', ''));
+            return;
+        }
+
+        applyShuffledCatalog(currentSliceSignature);
+
+        const visibleAfter = cards.filter((card) => !card.hidden);
+        visibleAfter.forEach((card) => setCardContentOpacity(card, '0', 'none'));
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            visibleAfter.forEach((card) => {
+                setCardContentOpacity(card, '1', 'opacity .26s ease');
+                setTimeout(() => setCardContentOpacity(card, '', ''), 280);
+            });
+        }));
+    }, 190);
+}
+
+const autoShuffleEnabled = journalGrid?.dataset.autoShuffle !== 'false';
+const shuffleIntervalMs = Math.max(2000, Number(journalGrid?.dataset.shuffleInterval) || 5000);
+
+if (autoShuffleEnabled) {
+    setInterval(shuffleCatalogCards, shuffleIntervalMs);
+}
 }
 let reputableIndexer = 'all';
 const reputableSearch = document.querySelector('#reputable-search');
