@@ -14,10 +14,13 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
+        $journals = Journal::with('category')->where('is_published', true)->where('is_reputable', false)->orderBy('sort_order')->orderBy('id')->get();
+
         return view('welcome', [
             'settings' => SiteSetting::findOrFail(1),
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
-            'journals' => Journal::with('category')->where('is_published', true)->where('is_reputable', false)->orderBy('sort_order')->orderBy('id')->get(),
+            'journals' => $journals,
+            'indexingFilters' => Journal::indexingFilterOptions($journals),
             'reputableJournals' => Journal::with('category')->where('is_published', true)->where('is_reputable', true)->orderBy('sort_order')->orderBy('id')->get(),
             'formJournals' => Journal::with('category')->where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'members' => TeamMember::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),

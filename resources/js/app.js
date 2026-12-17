@@ -190,7 +190,7 @@ function renderReputableCatalog() {
         const key = button.dataset.reputableFilter;
         button.textContent = key === 'all'
             ? (isEnglish ? 'All Indexers' : 'Semua Pengindex')
-            : (reputableIndexerLabels[key] || key);
+            : (reputableIndexerLabels[key] || button.dataset.indexerLabel || key);
     });
     document.querySelectorAll('#reputable-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
     document.querySelectorAll('#reputable-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
@@ -227,6 +227,107 @@ if (reputableSearch) {
         document.querySelector('#open-reputable-form')?.click();
     });
     renderReputableCatalog();
+}
+let proceedingCategory = 'Semua Bidang';
+let proceedingIndexer = 'all';
+const proceedingSearch = document.querySelector('#proceeding-search');
+function renderProceedingsCatalog() {
+    if (!proceedingSearch) return;
+    const query = proceedingSearch.value.trim().toLocaleLowerCase('id');
+    const proceedingCards = [...document.querySelectorAll('#proceeding-grid .journal-card')];
+    const matchingCards = proceedingCards.filter((card) => {
+        const indexers = (card.dataset.indexers || '').split(/\s+/).filter(Boolean);
+        return (proceedingCategory === 'Semua Bidang' || card.dataset.category === proceedingCategory)
+            && (proceedingIndexer === 'all' || indexers.includes(proceedingIndexer))
+            && card.dataset.title.toLocaleLowerCase('id').includes(query);
+    });
+    proceedingCards.forEach((card) => { card.hidden = !matchingCards.includes(card); });
+    const isEnglish = document.documentElement.lang === 'en';
+    const allProceedingCategories = document.querySelector('[data-proceeding-category="Semua Bidang"]');
+    if (allProceedingCategories) allProceedingCategories.textContent = isEnglish ? 'All Fields' : 'Semua Bidang';
+    document.querySelectorAll('[data-proceeding-category]').forEach((button) => {
+        if (button.dataset.proceedingCategory === 'Semua Bidang') return;
+        button.textContent = isEnglish ? translateCategory(button.dataset.proceedingCategory) : button.dataset.proceedingCategory;
+    });
+    document.querySelectorAll('[data-proceeding-indexer]').forEach((button) => {
+        const key = button.dataset.proceedingIndexer;
+        button.textContent = key === 'all'
+            ? (isEnglish ? 'All Indexers' : 'Semua Pengindex')
+            : (reputableIndexerLabels[key] || button.dataset.indexerLabel || key);
+    });
+    document.querySelectorAll('#proceeding-grid [data-proceeding-toggle]').forEach((button) => {
+        const isExpanded = button.closest('.proceeding-card')?.classList.contains('is-expanded');
+        button.textContent = isEnglish
+            ? (isExpanded ? 'Show Less' : 'Read More')
+            : (isExpanded ? 'Lebih Sedikit' : 'Selengkapnya');
+    });
+    document.querySelectorAll('#proceeding-grid [data-detail-key]').forEach((label) => {
+        const key = label.dataset.detailKey;
+        const map = {
+            conference: isEnglish ? 'Conference' : 'Penyelenggara',
+            isbn: 'e-ISBN',
+            publisher: 'Publisher',
+            date: isEnglish ? 'Date' : 'Tanggal',
+            location: isEnglish ? 'Location' : 'Lokasi',
+            info: isEnglish ? 'Website' : 'Tautan',
+        };
+        if (map[key]) label.textContent = map[key];
+    });
+    document.querySelectorAll('#proceeding-grid .proceeding-details a').forEach((link) => {
+        link.textContent = isEnglish ? 'Conference Info Page' : 'Halaman Info Konferensi';
+    });
+    document.querySelectorAll('#proceeding-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Journal Proceedings' : 'Prosiding Jurnal'; });
+    translateFooterLinks(isEnglish ? 'en' : 'id');
+    const count = matchingCards.length;
+    const resultCount = document.querySelector('#proceeding-result-count');
+    if (resultCount) resultCount.textContent = isEnglish ? `${count} proceedings found.` : `${count} prosiding tersedia.`;
+    const emptyState = document.querySelector('#proceeding-empty');
+    if (emptyState) emptyState.hidden = count > 0;
+}
+if (proceedingSearch) {
+    proceedingSearch.addEventListener('input', renderProceedingsCatalog);
+    document.querySelectorAll('[data-proceeding-toggle]').forEach((button) => button.addEventListener('click', () => {
+        const card = button.closest('.proceeding-card');
+        if (!card) return;
+        const isExpanded = card.classList.toggle('is-expanded');
+        const details = card.querySelector('.proceeding-details');
+        if (details) details.hidden = !isExpanded;
+        button.setAttribute('aria-expanded', String(isExpanded));
+        const isEnglish = document.documentElement.lang === 'en';
+        button.textContent = isEnglish
+            ? (isExpanded ? 'Show Less' : 'Read More')
+            : (isExpanded ? 'Lebih Sedikit' : 'Selengkapnya');
+    }));
+    document.querySelectorAll('[data-proceeding-category]').forEach((button) => button.addEventListener('click', () => {
+        proceedingCategory = button.dataset.proceedingCategory;
+        document.querySelectorAll('[data-proceeding-category]').forEach((chip) => {
+            chip.classList.toggle('selected', chip === button);
+            chip.setAttribute('aria-pressed', String(chip === button));
+        });
+        renderProceedingsCatalog();
+    }));
+    document.querySelectorAll('[data-proceeding-indexer]').forEach((button) => button.addEventListener('click', () => {
+        proceedingIndexer = button.dataset.proceedingIndexer;
+        document.querySelectorAll('[data-proceeding-indexer]').forEach((chip) => {
+            chip.classList.toggle('selected', chip === button);
+            chip.setAttribute('aria-pressed', String(chip === button));
+        });
+        renderProceedingsCatalog();
+    }));
+    document.querySelector('#reset-proceeding-filters')?.addEventListener('click', () => {
+        proceedingSearch.value = '';
+        proceedingIndexer = 'all';
+        document.querySelectorAll('[data-proceeding-indexer]').forEach((chip) => {
+            const isAll = chip.dataset.proceedingIndexer === 'all';
+            chip.classList.toggle('selected', isAll);
+            chip.setAttribute('aria-pressed', String(isAll));
+        });
+        document.querySelector('[data-proceeding-category="Semua Bidang"]')?.click();
+    });
+    document.querySelector('#empty-reset-proceeding')?.addEventListener('click', () => {
+        document.querySelector('#reset-proceeding-filters')?.click();
+    });
+    renderProceedingsCatalog();
 }
 const teamTrack = document.querySelector('#team-track');
 const teamPrev = document.querySelector('#team-prev');
@@ -436,6 +537,7 @@ function translateCategory(categoryName) {
 }
 function translateNotice(notice) {
     if (notice.includes('pengiriman naskah')) return 'The manuscript submission link is not available yet.';
+    if (notice.includes('prosiding jurnal')) return 'The journal proceedings link has not been added yet.';
     if (notice.includes('belum tersedia')) return 'This link is not available yet.';
     if (notice.includes('belum ditambahkan')) return 'This journal link has not been added yet.';
     if (notice.includes('Formulir pendaftaran pengelola')) return 'The manager registration form is not available yet.';
@@ -445,6 +547,7 @@ function translateNotice(notice) {
 const navTranslations = {
     Beranda: 'Home',
     Jurnal: 'Journals',
+    Prosiding: 'Proceedings',
     'Daftar Jurnal': 'Journal Directory',
     Crashiding: 'Proceedings',
     Croshiding: 'Proceedings',
@@ -518,7 +621,7 @@ const dynamicSettingTranslations = [
 const languageLabels = {
     id: {
         '.topbar > .site-container > div:last-child > a': 'Portal Anggota',
-        '.search-jump': 'Cari Jurnal',
+        '.search-jump': document.querySelector('#proceeding-search') ? 'Cari Prosiding' : 'Cari Jurnal',
         '.hero-copy .button-white': 'Jelajahi Jurnal',
         '.hero-copy .button-accent': 'Kirim Naskah',
         '.catalog .section-heading h2': 'Jelajahi Jurnal',
@@ -546,6 +649,14 @@ const languageLabels = {
         '.team-filters [data-role="Reviewer"]': `Reviewer (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
         '#open-manager-form': 'Daftar',
         '#open-reputable-form': 'Ajukan Jurnal',
+        '#prosiding .section-heading h2': 'Prosiding',
+        '#prosiding .section-heading p': 'Telusuri kumpulan prosiding seminar, konferensi, dan simposium ilmiah.',
+        '#proceeding-search': 'Cari prosiding berdasarkan judul, singkatan, atau ISBN/ISSN...',
+        '#prosiding .category-row:nth-of-type(1) > strong': 'Kategori:',
+        '#prosiding .category-row:nth-of-type(2) > strong': 'Pengindex:',
+        '#reset-proceeding-filters': 'Reset Filter',
+        '#proceeding-empty-text': 'Belum ada prosiding yang sesuai filter.',
+        '#empty-reset-proceeding': 'Tampilkan semua prosiding',
         '.footer-grid > div:nth-child(2) h3': 'Tautan Penting',
         '.footer-grid > div:nth-child(3) h3': 'Navigasi Portal',
         '#submission-dialog-title': 'Pilih Jurnal untuk Kirim Naskah',
@@ -610,7 +721,7 @@ const languageLabels = {
     },
     en: {
         '.topbar > .site-container > div:last-child > a': 'Member Portal',
-        '.search-jump': 'Find a Journal',
+        '.search-jump': document.querySelector('#proceeding-search') ? 'Find Proceedings' : 'Find a Journal',
         '.hero-copy .button-white': 'Explore Journals',
         '.hero-copy .button-accent': 'Submit a Manuscript',
         '.catalog .section-heading h2': 'Explore Journals',
@@ -638,6 +749,14 @@ const languageLabels = {
         '.team-filters [data-role="Reviewer"]': `Reviewers (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
         '#open-manager-form': 'Register',
         '#open-reputable-form': 'Submit a Journal',
+        '#prosiding .section-heading h2': 'Proceedings',
+        '#prosiding .section-heading p': 'Browse scholarly seminar, conference, and symposium proceedings.',
+        '#proceeding-search': 'Search proceedings by title, abbreviation, or ISBN/ISSN...',
+        '#prosiding .category-row:nth-of-type(1) > strong': 'Category:',
+        '#prosiding .category-row:nth-of-type(2) > strong': 'Indexer:',
+        '#reset-proceeding-filters': 'Reset Filters',
+        '#proceeding-empty-text': 'No proceedings match this filter yet.',
+        '#empty-reset-proceeding': 'Show all proceedings',
         '.footer-grid > div:nth-child(2) h3': 'Useful Links',
         '.footer-grid > div:nth-child(3) h3': 'Portal Navigation',
         '#submission-dialog-title': 'Choose a Journal to Submit',
@@ -775,6 +894,7 @@ function applyLanguage(language) {
     translateNavLinks(language);
     if (search) renderCatalog();
     if (reputableSearch) renderReputableCatalog();
+    if (proceedingSearch) renderProceedingsCatalog();
 }
 const savedLanguage = localStorage.getItem('portal-language') === 'en' ? 'en' : 'id';
 applyLanguage(savedLanguage);
@@ -818,3 +938,4 @@ themeToggle.addEventListener('click', () => {
 });
 if (search) renderCatalog();
 if (reputableSearch) renderReputableCatalog();
+if (proceedingSearch) renderProceedingsCatalog();

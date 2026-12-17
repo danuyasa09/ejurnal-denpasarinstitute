@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Journals;
 use App\Filament\Resources\Journals\Pages\CreateJournal;
 use App\Filament\Resources\Journals\Pages\EditJournal;
 use App\Filament\Resources\Journals\Pages\ListJournals;
+use App\Filament\Schemas\IndexingLinksSection;
 use App\Models\Journal;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -60,17 +61,7 @@ class JournalResource extends Resource
                         TextInput::make('publisher')->label('Penerbit')->maxLength(255),
                         TextInput::make('official_email')->label('Email resmi')->email()->maxLength(255),
                     ]),
-                Section::make('Tautan Pengindex')
-                    ->description('Alamat profil jurnal pada masing-masing lembaga pengindex.')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('indexing_links.garuda')->label('Link Garuda')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.sinta')->label('Link SINTA')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.scopus')->label('Link Scopus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.wos')->label('Link Web of Science')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.copernicus')->label('Link Copernicus')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                        TextInput::make('indexing_links.others')->label('Link Others')->url()->rules(['nullable', 'url:http,https'])->maxLength(2048),
-                    ]),
+                IndexingLinksSection::make('Tambah, ubah, atau hapus tautan profil jurnal pada lembaga pengindex sesuai kebutuhan.'),
                 Section::make('Konten & Tautan Jurnal')
                     ->description('Tautan untuk tombol Selengkapnya, Kunjungi, dan Kirim Naskah, deskripsi, serta sampul jurnal.')
                     ->columns(2)

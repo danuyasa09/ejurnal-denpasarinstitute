@@ -13,11 +13,14 @@ class ReputableJournalsPageController extends Controller
 {
     public function __invoke(): View
     {
+        $reputableJournals = Journal::with('category')->where('is_published', true)->where('is_reputable', true)->orderBy('sort_order')->orderBy('id')->get();
+
         return view('welcome', [
             'settings' => SiteSetting::findOrFail(1),
             'categories' => Category::orderBy('sort_order')->orderBy('id')->get(),
             'journals' => collect(),
-            'reputableJournals' => Journal::with('category')->where('is_published', true)->where('is_reputable', true)->orderBy('sort_order')->orderBy('id')->get(),
+            'indexingFilters' => Journal::indexingFilterOptions($reputableJournals),
+            'reputableJournals' => $reputableJournals,
             'formJournals' => collect(),
             'members' => collect(),
             'partners' => Partner::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),

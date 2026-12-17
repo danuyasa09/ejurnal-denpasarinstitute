@@ -25,6 +25,17 @@ class PortalLink extends Model
     }
 
     /**
+     * Determine whether this link targets the dedicated Proceedings page.
+     */
+    public function isProceedingLink(): bool
+    {
+        $normalizedLabel = mb_strtolower(trim($this->label));
+
+        return in_array($normalizedLabel, ['prosiding', 'prosiding jurnal', 'proceedings', 'croshiding', 'crashiding'], true)
+            || in_array($this->url, ['#prosiding', '#croshiding', '/prosiding'], true);
+    }
+
+    /**
      * Determine whether this link targets the journal management team section.
      */
     public function isManagementLink(): bool
@@ -38,13 +49,17 @@ class PortalLink extends Model
     /**
      * Resolve the destination URL for header and footer navigation links.
      */
-    public function resolveNavigationUrl(bool $isReputablePage = false): string
+    public function resolveNavigationUrl(bool $isSubPage = false): string
     {
         if ($this->isReputableLink()) {
             return route('reputable-journals.index');
         }
 
-        if ($isReputablePage && str_starts_with($this->url, '#')) {
+        if ($this->isProceedingLink()) {
+            return route('proceedings.index');
+        }
+
+        if ($isSubPage && str_starts_with($this->url, '#')) {
             return match ($this->url) {
                 '#beranda' => route('home'),
                 '#kontak' => '#kontak',

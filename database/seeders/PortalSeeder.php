@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Journal;
 use App\Models\Partner;
 use App\Models\PortalLink;
+use App\Models\Proceeding;
 use App\Models\SiteSetting;
 use App\Models\TeamMember;
 use Illuminate\Database\Seeder;
@@ -82,7 +83,7 @@ class PortalSeeder extends Seeder
             TeamMember::firstOrCreate(['name' => $name], compact('initials', 'institution', 'journals', 'role') + ['sort_order' => $index]);
         }
         foreach ([
-            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Croshiding' => '#croshiding', 'Book Chapter' => 'https://penerbityaguwipa.com/catalog', 'Reputable Journal' => '/reputable-journals', 'Manajemen' => '#pengelola'],
+            'header' => ['Beranda' => '#beranda', 'Jurnal' => '#jurnal', 'Prosiding' => '/prosiding', 'Book Chapter' => 'https://penerbityaguwipa.com/catalog', 'Reputable Journal' => '/reputable-journals', 'Manajemen' => '#pengelola'],
             'footer_important' => ['Denpasar Institute' => '#kontak', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Konsultan' => '#kontak', 'Bursa SDM' => '#kontak', 'GRCS Club' => '#kontak', 'Event' => '#kontak', 'Kontak Kami' => '#kontak'],
             'footer_navigation' => ['Beranda' => '#beranda', 'Daftar Jurnal' => '#jurnal', 'Tentang Kami' => '#kontak', 'Portal Anggota' => '#kontak'],
         ] as $placement => $links) {
@@ -91,7 +92,29 @@ class PortalSeeder extends Seeder
                 PortalLink::updateOrCreate(compact('placement', 'label'), ['url' => $url, 'sort_order' => $index++, 'is_published' => true]);
             }
         }
-        PortalLink::where('placement', 'header')->whereIn('label', ['Daftar Jurnal', 'Crashiding', 'Jurnal Manajemen', 'Reputable Jurnal'])->delete();
+        PortalLink::where('placement', 'header')->whereIn('label', ['Daftar Jurnal', 'Crashiding', 'Croshiding', 'Jurnal Manajemen', 'Reputable Jurnal'])->delete();
+
+        foreach ([
+            ['ICST', 'International Conference on Science and Technology', 'IT & Computer Science', '978-623-8011-01-4', 'Denpasar Institute', '2026', 'Denpasar, Bali', 'https://ejournal.denpasarinstitute.com/index.php/ICST', 'https://ejournal.denpasarinstitute.com/index.php/ICST/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'others' => 'https://scholar.google.com/']],
+            ['ICTH', 'International Conference on Tourism and Hospitality', 'Tourism & Hospitality', '978-623-8011-02-1', 'Denpasar Institute', '2026', 'Denpasar, Bali', 'https://ejournal.denpasarinstitute.com/index.php/ICTH', 'https://ejournal.denpasarinstitute.com/index.php/ICTH/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/']],
+            ['SNRI', 'Seminar Nasional Riset & Inovasi Berkelanjutan', 'Interdisciplinary', '978-623-8011-03-8', 'Denpasar Institute', '2026', 'Online / Hybrid', 'https://ejournal.denpasarinstitute.com/index.php/SNRI', 'https://ejournal.denpasarinstitute.com/index.php/SNRI/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881']],
+        ] as $index => [$code, $title, $category, $isbnIssn, $organizer, $eventDate, $location, $detailUrl, $proceedingUrl, $indexingLinks]) {
+            Proceeding::firstOrCreate(['code' => $code], [
+                'title' => $title,
+                'category_id' => $categories[$category],
+                'description' => $title.' menghimpun makalah ilmiah hasil konferensi dan seminar akademik.',
+                'isbn_issn' => $isbnIssn,
+                'organizer' => $organizer,
+                'event_date' => $eventDate,
+                'location' => $location,
+                'publisher' => 'Denpasar Institute Press',
+                'indexing_links' => $indexingLinks,
+                'detail_url' => $detailUrl,
+                'proceeding_url' => $proceedingUrl,
+                'sort_order' => $index,
+                'is_published' => true,
+            ]);
+        }
 
         foreach ([
             ['The Hotel School', 'MITRA INDUSTRI', 1, 0],

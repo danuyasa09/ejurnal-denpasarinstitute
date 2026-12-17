@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\Category;
 use App\Models\Journal;
 use App\Models\JournalManagerApplication;
+use App\Models\Proceeding;
 use App\Models\TeamMember;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -18,13 +19,14 @@ class PortalStatsOverview extends StatsOverviewWidget
     {
         $publishedJournals = Journal::where('is_published', true)->count();
         $reputableJournals = Journal::where('is_published', true)->where('is_reputable', true)->count();
+        $publishedProceedings = Proceeding::where('is_published', true)->count();
         $totalMembers = TeamMember::where('is_published', true)->count();
         $totalApplications = JournalManagerApplication::count();
         $totalCategories = Category::count();
 
         return [
-            Stat::make('Jurnal Terbit', $publishedJournals)
-                ->description("{$reputableJournals} jurnal bereputasi")
+            Stat::make('Jurnal & Prosiding Terbit', $publishedJournals + $publishedProceedings)
+                ->description("{$reputableJournals} bereputasi · {$publishedProceedings} prosiding")
                 ->descriptionIcon(Heroicon::OutlinedBookOpen)
                 ->color('primary'),
             Stat::make('Pendaftar Pengelola', $totalApplications)

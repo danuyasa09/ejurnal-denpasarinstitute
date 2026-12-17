@@ -60,8 +60,13 @@ class PortalBackofficeTest extends TestCase
         $this->actingAs($this->administrator());
         $journal = Journal::where('code', 'IJOLIDA')->firstOrFail();
 
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('Lihat Portal Publik')
+            ->assertSee('href="'.route('home').'"', false)
+            ->assertDontSee('<span class="fi-sidebar-item-label">Lihat Portal Publik</span>', false);
+
         foreach ([
-            '',
             '/journals',
             '/journals/create',
             "/journals/{$journal->id}/edit",
@@ -118,9 +123,9 @@ class PortalBackofficeTest extends TestCase
                 'publisher' => 'Denpasar Institute Press',
                 'official_email' => 'journal@example.org',
                 'indexing_links' => [
-                    'scopus' => 'https://scopus.example.org/journal',
-                    'copernicus' => 'https://copernicus.example.org/journal',
-                    'others' => 'https://others.example.org/journal',
+                    ['label' => 'Scopus', 'url' => 'https://scopus.example.org/journal'],
+                    ['label' => 'Copernicus', 'url' => 'https://copernicus.example.org/journal'],
+                    ['label' => 'Others', 'url' => 'https://others.example.org/journal'],
                 ],
                 'journal_url' => 'https://example.org/journal-info',
                 'description' => 'Publikasi penelitian pariwisata.',
@@ -154,6 +159,67 @@ class PortalBackofficeTest extends TestCase
             ->assertSee('data-catalog-indexer="sinta"', false)
             ->assertDontSee('class="reputable-page"', false)
             ->assertDontSee('id="reputable-dialog"', false);
+    }
+
+    public function test_administrator_can_add_edit_and_delete_custom_indexing_links(): void
+    {
+        $this->actingAs($this->administrator());
+        $journal = Journal::where('code', 'IJOLIDA')->firstOrFail();
+
+        Livewire::test(EditJournal::class, ['record' => $journal->getRouteKey()])
+            ->fillForm([
+                'indexing_links' => [
+                    ['label' => 'Garuda', 'url' => 'https://garuda.kemdiktisaintek.go.id/journal/view/18123'],
+                    ['label' => 'Google Scholar', 'url' => 'https://scholar.google.com/citations?user=updated'],
+                    ['label' => 'DOAJ', 'url' => 'https://doaj.org/toc/2721-8880'],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $journal->refresh();
+        $this->assertSame([
+            'garuda' => 'https://garuda.kemdiktisaintek.go.id/journal/view/18123',
+            'Google Scholar' => 'https://scholar.google.com/citations?user=updated',
+            'DOAJ' => 'https://doaj.org/toc/2721-8880',
+        ], $journal->indexing_links);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('https://scholar.google.com/citations?user=updated', false)
+            ->assertSee('https://doaj.org/toc/2721-8880', false)
+            ->assertSee('data-indexers="garuda google-scholar doaj"', false)
+            ->assertSee('data-catalog-indexer="google-scholar"', false)
+            ->assertSee('data-catalog-indexer="doaj"', false);
+
+        Livewire::test(EditJournal::class, ['record' => $journal->getRouteKey()])
+            ->fillForm([
+                'indexing_links' => [
+                    ['label' => 'Garuda', 'url' => 'https://garuda.example.org/a'],
+                    ['label' => 'garuda', 'url' => 'https://garuda.example.org/b'],
+                ],
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['indexing_links']);
+
+        Livewire::test(EditJournal::class, ['record' => $journal->getRouteKey()])
+            ->fillForm([
+                'indexing_links' => [
+                    ['label' => 'Web of Science', 'url' => 'https://mjl.clarivate.com/a'],
+                    ['label' => 'wos', 'url' => 'https://mjl.clarivate.com/b'],
+                ],
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['indexing_links']);
+
+        Livewire::test(EditJournal::class, ['record' => $journal->getRouteKey()])
+            ->fillForm([
+                'indexing_links' => [
+                    ['label' => 'DOAJ', 'url' => 'javascript:alert(1)'],
+                ],
+            ])
+            ->call('save')
+            ->assertHasFormErrors();
     }
 
     public function test_administrator_can_update_team_member_academic_links(): void

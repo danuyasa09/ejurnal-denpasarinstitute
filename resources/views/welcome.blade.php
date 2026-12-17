@@ -13,7 +13,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body @if (!($reputablePage ?? false)) id="beranda" @endif>
+@php($isSubPage = ($reputablePage ?? false) || ($proceedingPage ?? false))
+<body @if (! $isSubPage) id="beranda" @endif>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
             <symbol id="i-search" viewBox="0 0 24 24">
@@ -66,13 +67,14 @@
             <x-portal-brand :settings="$settings" />
             <button class="mobile-toggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
             <nav class="main-nav" aria-label="Navigasi utama">
-                @foreach ($links->get('header', collect()) as $link)@if ($link->isManagementLink())<a
-                        href="{{ ($reputablePage ?? false) ? route('home') . '?role=Editor#pengelola' : '#pengelola' }}"
-                        data-nav-role="Editor">Editor</a><a
-                        href="{{ ($reputablePage ?? false) ? route('home') . '?role=Reviewer#pengelola' : '#pengelola' }}"
-                    data-nav-role="Reviewer">Reviewer</a>@else<a
-                            href="{{ $link->resolveNavigationUrl($reputablePage ?? false) }}" @class(['active' => ($reputablePage ?? false) && $link->isReputableLink()])@if (str_starts_with($link->url, 'http')) target="_blank"
-                rel="noopener noreferrer" @endif>{{ $link->label }}</a>@endif @endforeach</nav>
+                @foreach ($links->get('header', collect()) as $link)
+                    @if ($link->isManagementLink())
+                        <a href="{{ $isSubPage ? route('home').'?role=Editor#pengelola' : '#pengelola' }}" data-nav-role="Editor">Editor</a><a href="{{ $isSubPage ? route('home').'?role=Reviewer#pengelola' : '#pengelola' }}" data-nav-role="Reviewer">Reviewer</a>
+                    @else
+                        <a href="{{ $link->resolveNavigationUrl($isSubPage) }}" @class(['active' => (($reputablePage ?? false) && $link->isReputableLink()) || (($proceedingPage ?? false) && $link->isProceedingLink())])@if (str_starts_with($link->url, 'http')) target="_blank" rel="noopener noreferrer"@endif>{{ $link->label }}</a>
+                    @endif
+                @endforeach
+            </nav>
             <div class="header-actions">
                 <div class="language-menu"><button class="language-trigger" type="button" aria-expanded="false"
                         aria-haspopup="listbox" aria-label="Pilih bahasa"><span class="language-flag"
@@ -91,7 +93,7 @@
                 </div><button class="theme-toggle" type="button" aria-label="Aktifkan mode gelap"
                     title="Ganti tema"><span class="theme-icon">☾</span></button><a
                     class="button button-blue search-jump"
-                    href="{{ ($reputablePage ?? false) ? '#reputable-search' : '#jurnal' }}">Cari Jurnal <svg
+                    href="{{ ($reputablePage ?? false) ? '#reputable-search' : (($proceedingPage ?? false) ? '#proceeding-search' : '#jurnal') }}">{{ ($proceedingPage ?? false) ? 'Cari Prosiding' : 'Cari Jurnal' }} <svg
                         class="icon">
                         <use href="#i-search" />
                     </svg></a>
@@ -129,15 +131,20 @@
                         placeholder="Cari jurnal berdasarkan judul, singkatan, atau ISSN..."
                         aria-label="Cari jurnal"></label>
                 <div class="category-row"><strong>Kategori:</strong>
-                    <div class="category-buttons"><button class="chip selected" data-category="Semua Bidang">Semua
-                            Bidang</button>@foreach ($categories as $category)<button class="chip"
-                            data-category="{{ $category->name }}">{{ $category->name }}</button>@endforeach</div>
+                    <div class="category-buttons">
+                        <button class="chip selected" data-category="Semua Bidang">Semua Bidang</button>
+                        @foreach ($categories as $category)
+                            <button class="chip" data-category="{{ $category->name }}">{{ $category->name }}</button>
+                        @endforeach
+                    </div>
                 </div>
                 <div class="category-row"><strong>Pengindex:</strong>
-                    <div class="category-buttons"><button class="chip selected" data-catalog-indexer="all">Semua
-                            Pengindex</button>@foreach (\App\Models\Journal::INDEXING_OPTIONS as $indexerKey => $indexerLabel)<button
-                                class="chip"
-                            data-catalog-indexer="{{ $indexerKey }}">{{ $indexerLabel }}</button>@endforeach</div>
+                    <div class="category-buttons">
+                        <button class="chip selected" data-catalog-indexer="all">Semua Pengindex</button>
+                        @foreach ($indexingFilters ?? \App\Models\Journal::INDEXING_OPTIONS as $indexerKey => $indexerLabel)
+                            <button class="chip" data-catalog-indexer="{{ $indexerKey }}">{{ $indexerLabel }}</button>
+                        @endforeach
+                    </div>
                 </div>
                 <div class="filter-actions"><button id="reset-filters" class="chip filter-button"><svg class="icon">
                             <use href="#i-filter" />
@@ -168,38 +175,88 @@
                         <div class="section-heading">
                             <h2>Reputable Journal</h2>
                             <p>Jelajahi jurnal bereputasi nasional dan internasional.</p>
-                        </div><button type="button" class="button button-red manager-button" id="open-reputable-form">Ajukan
-                            Jurnal</button>
-                    </div>@if (session('reputable_success'))
-                        <div class="manager-alert manager-alert-success" role="status">{{ session('reputable_success') }}</div>
-                    @endif<div class="search-panel reputable-search-panel"><label class="search-field"><svg class="icon">
-                                <use href="#i-search" />
-                            </svg><input id="reputable-search" type="search"
-                                placeholder="Cari jurnal berdasarkan judul, singkatan, atau ISSN..."
-                                aria-label="Cari reputable journal"></label>
-                        <div class="category-row"><strong>Pengindex:</strong>
-                            <div class="reputable-filters category-buttons" role="group"
-                                aria-label="Filter pengindex reputable journal"><button type="button" class="chip selected"
-                                    data-reputable-filter="all">Semua
-                                    Pengindex</button>@foreach (\App\Models\Journal::INDEXING_OPTIONS as $indexerKey => $indexerLabel)<button
-                                        type="button" class="chip"
-                                    data-reputable-filter="{{ $indexerKey }}">{{ $indexerLabel }}</button>@endforeach</div>
                         </div>
-                        <div class="filter-actions"><button id="reset-reputable-filters" class="chip filter-button"><svg
-                                    class="icon">
-                                    <use href="#i-filter" />
-                                </svg> Reset Filter</button></div>
+                        <button type="button" class="button button-red manager-button" id="open-reputable-form">Ajukan Jurnal</button>
                     </div>
-                    <p class="results-text" id="reputable-result-count">{{ $reputableJournals->count() }} jurnal tersedia.
-                    </p>
+                    @if (session('reputable_success'))
+                        <div class="manager-alert manager-alert-success" role="status">{{ session('reputable_success') }}</div>
+                    @endif
+                    <div class="search-panel reputable-search-panel">
+                        <label class="search-field">
+                            <svg class="icon"><use href="#i-search" /></svg>
+                            <input id="reputable-search" type="search" placeholder="Cari jurnal berdasarkan judul, singkatan, atau ISSN..." aria-label="Cari reputable journal">
+                        </label>
+                        <div class="category-row"><strong>Pengindex:</strong>
+                            <div class="reputable-filters category-buttons" role="group" aria-label="Filter pengindex reputable journal">
+                                <button type="button" class="chip selected" data-reputable-filter="all">Semua Pengindex</button>
+                                @foreach ($indexingFilters ?? \App\Models\Journal::INDEXING_OPTIONS as $indexerKey => $indexerLabel)
+                                    <button type="button" class="chip" data-reputable-filter="{{ $indexerKey }}" data-indexer-label="{{ $indexerLabel }}">{{ $indexerLabel }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button id="reset-reputable-filters" class="chip filter-button"><svg class="icon"><use href="#i-filter" /></svg> Reset Filter</button>
+                        </div>
+                    </div>
+                    <p class="results-text" id="reputable-result-count">{{ $reputableJournals->count() }} jurnal tersedia.</p>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" id="reputable-grid">
-                        @foreach ($reputableJournals as $journal)<x-journal-card :journal="$journal"
-                        :is-reputable-page="true" />@endforeach</div>
+                        @foreach ($reputableJournals as $journal)
+                            <x-journal-card :journal="$journal" :is-reputable-page="true" />
+                        @endforeach
+                    </div>
                     <div id="reputable-empty" @class(['reputable-empty' => $reputableJournals->isEmpty()]) @if ($reputableJournals->isNotEmpty()) hidden @endif>
                         <p id="reputable-empty-text">Belum ada jurnal bereputasi yang sesuai filter.</p>
-                        <div class="empty-actions"><button type="button" class="button button-outline"
-                                id="empty-reset-reputable">Tampilkan semua jurnal</button><button type="button"
-                                class="button button-red" id="empty-open-reputable">Ajukan Jurnal</button></div>
+                        <div class="empty-actions">
+                            <button type="button" class="button button-outline" id="empty-reset-reputable">Tampilkan semua jurnal</button>
+                            <button type="button" class="button button-red" id="empty-open-reputable">Ajukan Jurnal</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
+        @if ($proceedingPage ?? false)
+            <section id="prosiding" class="reputable-page">
+                <div class="site-container">
+                    <div class="section-heading">
+                        <h2>Prosiding</h2>
+                        <p>Telusuri kumpulan prosiding seminar, konferensi, dan simposium ilmiah.</p>
+                    </div>
+                    <div class="search-panel">
+                        <label class="search-field">
+                            <svg class="icon"><use href="#i-search" /></svg>
+                            <input id="proceeding-search" type="search" placeholder="Cari prosiding berdasarkan judul, singkatan, atau ISBN/ISSN..." aria-label="Cari prosiding">
+                        </label>
+                        <div class="category-row"><strong>Kategori:</strong>
+                            <div class="category-buttons" role="group" aria-label="Filter kategori prosiding">
+                                <button type="button" class="chip selected" data-proceeding-category="Semua Bidang">Semua Bidang</button>
+                                @foreach ($categories as $category)
+                                    <button type="button" class="chip" data-proceeding-category="{{ $category->name }}">{{ $category->name }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="category-row"><strong>Pengindex:</strong>
+                            <div class="category-buttons" role="group" aria-label="Filter pengindex prosiding">
+                                <button type="button" class="chip selected" data-proceeding-indexer="all">Semua Pengindex</button>
+                                @foreach ($indexingFilters ?? \App\Models\Proceeding::defaultIndexingOptions() as $indexerKey => $indexerLabel)
+                                    <button type="button" class="chip" data-proceeding-indexer="{{ $indexerKey }}" data-indexer-label="{{ $indexerLabel }}">{{ $indexerLabel }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button type="button" id="reset-proceeding-filters" class="chip filter-button"><svg class="icon"><use href="#i-filter" /></svg> Reset Filter</button>
+                        </div>
+                    </div>
+                    <p class="results-text" id="proceeding-result-count">{{ ($proceedings ?? collect())->count() }} prosiding tersedia.</p>
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" id="proceeding-grid">
+                        @foreach (($proceedings ?? collect()) as $proceeding)
+                            <x-proceeding-card :proceeding="$proceeding" />
+                        @endforeach
+                    </div>
+                    <div id="proceeding-empty" @class(['reputable-empty' => ($proceedings ?? collect())->isEmpty()]) @if (($proceedings ?? collect())->isNotEmpty()) hidden @endif>
+                        <p id="proceeding-empty-text">Belum ada prosiding yang sesuai filter.</p>
+                        <div class="empty-actions">
+                            <button type="button" class="button button-outline" id="empty-reset-proceeding">Tampilkan semua prosiding</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -280,12 +337,12 @@
             <div>
                 <h3>Tautan Penting</h3>
                 <div class="footer-links">@foreach ($links->get('footer_important', collect()) as $link)<a
-                href="{{ $link->resolveNavigationUrl($reputablePage ?? false) }}">{{ $link->label }}</a>@endforeach
+                href="{{ $link->resolveNavigationUrl($isSubPage) }}">{{ $link->label }}</a>@endforeach
                 </div>
             </div>
             <div>
                 <h3>Navigasi Portal</h3>@foreach ($links->get('footer_navigation', collect()) as $link)<a
-                href="{{ $link->resolveNavigationUrl($reputablePage ?? false) }}">{{ $link->label }}</a>@endforeach
+                href="{{ $link->resolveNavigationUrl($isSubPage) }}">{{ $link->label }}</a>@endforeach
             </div>
             <div>
                 <p>{{ $settings->footer_note }}</p>

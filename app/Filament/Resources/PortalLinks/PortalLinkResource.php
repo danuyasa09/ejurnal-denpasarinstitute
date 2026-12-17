@@ -42,7 +42,7 @@ class PortalLinkResource extends Resource
                     ->schema([
                         TextInput::make('label')->label('Teks tautan')->required()->maxLength(255),
                         Select::make('placement')->label('Posisi')->options(['header' => 'Navigasi utama', 'footer_important' => 'Footer: Tautan Penting', 'footer_navigation' => 'Footer: Navigasi Portal', 'social' => 'Media sosial'])->required(),
-                        TextInput::make('url')->label('URL atau anchor')->required()->maxLength(2048)->rules(['regex:~^(https?://[^\s]+|#[a-zA-Z][a-zA-Z0-9_-]*)$~'])->helperText('Gunakan https:// atau anchor seperti #jurnal.')->columnSpanFull(),
+                        TextInput::make('url')->label('URL atau anchor')->required()->maxLength(2048)->rules(['regex:~^(https?://[^\s]+|/[a-zA-Z0-9_/-]*|#[a-zA-Z][a-zA-Z0-9_-]*)$~'])->helperText('Gunakan https://, path internal seperti /prosiding, atau anchor seperti #jurnal.')->columnSpanFull(),
                         TextInput::make('sort_order')->label('Urutan')->numeric()->minValue(0)->default(0)->required(),
                         Toggle::make('is_published')->label('Tampilkan')->default(true),
                     ]),

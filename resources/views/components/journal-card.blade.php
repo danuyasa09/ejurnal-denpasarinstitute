@@ -1,9 +1,8 @@
 @props(['journal', 'isReputablePage' => false])
 @php
-    $journalIndexLinks = collect(\App\Models\Journal::INDEXING_OPTIONS)
-        ->filter(fn (string $label, string $key): bool => filled($journal->indexing_links[$key] ?? null));
+    $journalIndexLinks = collect($journal->indexingEntries());
 @endphp
-<article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $journalIndexLinks->keys()->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
+<article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $journalIndexLinks->pluck('key')->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
     <div class="journal-top">
         <img src="{{ $journal->cover ? Storage::disk('public')->url($journal->cover) : asset('images/journal-dummy.jpg') }}" alt="Sampul {{ $journal->title }}" class="journal-cover" loading="lazy">
         <div class="journal-info">
@@ -17,8 +16,8 @@
     </div>
     @if ($journalIndexLinks->isNotEmpty())
         <div class="journal-index-links" aria-label="Link pengindeks">
-            @foreach ($journalIndexLinks as $key => $label)
-                <a href="{{ $journal->indexing_links[$key] }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+            @foreach ($journalIndexLinks as $entry)
+                <a href="{{ $entry['url'] }}" target="_blank" rel="noopener noreferrer">{{ $entry['label'] }}</a>
             @endforeach
         </div>
     @endif

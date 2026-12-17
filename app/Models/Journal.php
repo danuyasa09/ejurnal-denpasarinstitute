@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasIndexingLinks;
 use Database\Factories\JournalFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Journal extends Model
 {
+    /** @use HasFactory<JournalFactory> */
+    use HasFactory;
+
+    use HasIndexingLinks;
+
     /**
      * Ordered list of supported journal indexing platforms.
      *
@@ -34,7 +40,4 @@ class Journal extends Model
     {
         return $this->belongsTo(Category::class);
     }
-
-    /** @use HasFactory<JournalFactory> */
-    use HasFactory;
 }
