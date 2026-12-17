@@ -106,7 +106,9 @@ class PortalBackofficeTest extends TestCase
         $this->get('/')
             ->assertSee('Jurnal Riset Baru')
             ->assertSee('https://example.org/jrb-info')
-            ->assertSee('https://example.org/jrb');
+            ->assertSee('https://example.org/jrb')
+            ->assertSee('>Link Jurnal</a>', false)
+            ->assertSee('>Current Jurnal</a>', false);
     }
 
     public function test_administrator_can_create_reputable_journals_with_indexing_links(): void

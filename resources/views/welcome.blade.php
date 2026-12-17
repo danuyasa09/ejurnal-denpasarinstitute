@@ -723,13 +723,13 @@
                 </fieldset>
                 <div class="manager-grid-2">
                     <div class="manager-field">
-                        <label for="rj-journal-url">Link Jurnal (Button Selengkapnya)</label>
+                        <label for="rj-journal-url">Link Jurnal (Button Link Jurnal)</label>
                         <input id="rj-journal-url" type="url" name="journal_url" value="{{ old('journal_url') }}"
                             maxlength="2048" placeholder="https://...">
                         @error('journal_url', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
                     <div class="manager-field">
-                        <label for="rj-ojs-url">Link Current Jurnal (Button Kunjungi)</label>
+                        <label for="rj-ojs-url">Link Current Jurnal (Button Current Jurnal)</label>
                         <input id="rj-ojs-url" type="url" name="ojs_url" value="{{ old('ojs_url') }}" maxlength="2048"
                             placeholder="https://ojs.../issue/current">
                         @error('ojs_url', 'reputableJournal')<small class="field-error">{{ $message }}</small>@enderror

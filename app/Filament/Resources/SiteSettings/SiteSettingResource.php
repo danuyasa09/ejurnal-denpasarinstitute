@@ -84,12 +84,12 @@ class SiteSettingResource extends Resource
                         Toggle::make('journal_shuffle_on_load')
                             ->label('Acak urutan saat halaman dimuat')
                             ->helperText('Jika nonaktif, urutan awal mengikuti Sort Order masing-masing jurnal.')
-                            ->default(true),
+                            ->default(false),
                         Toggle::make('journal_auto_shuffle')
                             ->label('Acak isi kartu otomatis berkala')
                             ->helperText('Jika aktif, isi kartu jurnal di tiap kotak berganti otomatis tanpa refresh halaman.')
                             ->live()
-                            ->default(true),
+                            ->default(false),
                         TextInput::make('journal_shuffle_interval_seconds')
                             ->label('Interval acak otomatis')
                             ->numeric()

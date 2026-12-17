@@ -101,23 +101,15 @@ function renderCatalog() {
     if (allCatalogIndexersButton) allCatalogIndexersButton.textContent = isEnglish ? 'All Indexers' : 'Semua Pengindex';
     document.querySelector('#previous-page').textContent = isEnglish ? '‹ Previous' : '‹ Sebelum';
     document.querySelector('#next-page').textContent = isEnglish ? 'Next ›' : 'Lanjut ›';
-    document.querySelectorAll('.team-filters [data-role]').forEach((button) => {
-        const count = button.dataset.role === 'all'
-            ? document.querySelectorAll('.person-card').length
-            : document.querySelectorAll(`[data-person-role="${button.dataset.role}"]`).length;
-        const roleLabel = isEnglish
-            ? (button.dataset.role === 'all' ? 'All' : button.dataset.role === 'Editor' ? 'Editors' : 'Reviewers')
-            : (button.dataset.role === 'all' ? 'Semua' : button.dataset.role);
-        button.textContent = `${roleLabel} (${count})`;
-    });
+    updateTeamFilterLabels(isEnglish);
     const emptyStateText = document.querySelector('#empty-state-text');
     if (emptyStateText) {
         emptyStateText.textContent = isEnglish
             ? 'No journals match your search or category.'
             : 'Tidak ada jurnal yang sesuai. Coba kata kunci atau kategori lain.';
     }
-    document.querySelectorAll('.journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
-    document.querySelectorAll('.journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
+    document.querySelectorAll('#journal-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Journal Link' : 'Link Jurnal'; });
+    document.querySelectorAll('#journal-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Current Journal' : 'Current Jurnal'; });
     translateFooterLinks(isEnglish ? 'en' : 'id');
     document.querySelector('#empty-state').hidden = matches.length > 0;
     document.querySelectorAll('[data-page]').forEach((button) => {
@@ -309,8 +301,8 @@ function renderReputableCatalog() {
             ? (isEnglish ? 'All Indexers' : 'Semua Pengindex')
             : (reputableIndexerLabels[key] || button.dataset.indexerLabel || key);
     });
-    document.querySelectorAll('#reputable-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Details' : 'Selengkapnya'; });
-    document.querySelectorAll('#reputable-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Visit' : 'Kunjungi'; });
+    document.querySelectorAll('#reputable-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Journal Link' : 'Link Jurnal'; });
+    document.querySelectorAll('#reputable-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Current Journal' : 'Current Jurnal'; });
     translateFooterLinks(isEnglish ? 'en' : 'id');
     const count = matchingCards.length;
     const resultCount = document.querySelector('#reputable-result-count');
@@ -453,6 +445,24 @@ const teamDots = document.querySelector('#team-dots');
 const teamCards = [...document.querySelectorAll('[data-person-role]')];
 let teamRole = 'all';
 let teamLastCols = 0;
+
+function updateTeamFilterLabels(isEnglish = document.documentElement.lang === 'en') {
+    const editorCount = teamCards.filter((card) => card.dataset.personRole === 'Editor').length;
+    const reviewerCount = teamCards.length - editorCount;
+    const counts = {
+        all: teamCards.length,
+        Editor: editorCount,
+        Reviewer: reviewerCount,
+    };
+
+    document.querySelectorAll('.team-filters [data-role]').forEach((button) => {
+        const role = button.dataset.role;
+        const roleLabel = isEnglish
+            ? (role === 'all' ? 'All' : role === 'Editor' ? 'Editors' : 'Reviewers')
+            : (role === 'all' ? 'Semua' : role);
+        button.textContent = `${roleLabel} (${counts[role] ?? 0})`;
+    });
+}
 
 function getTeamColumns() {
     if (window.innerWidth < 601) return 1;
@@ -639,7 +649,13 @@ const languageFlag = document.querySelector('.language-flag');
 const languageCurrent = document.querySelector('.language-current');
 let selectedLanguage = 'id';
 function translateCategory(categoryName) {
+    if (!categoryName) return '';
     const categories = {
+        'IT & Computer Science': 'IT & Computer Science',
+        'Natural Science & Environment': 'Natural Science & Environment',
+        'Tourism & Hospitality': 'Tourism & Hospitality',
+        'Culture & Anthropology': 'Culture & Anthropology',
+        Interdisciplinary: 'Interdisciplinary',
         'Ekonomi & Bisnis': 'Economics & Business',
         'Ilmu Hukum': 'Law',
         'Sosial & Politik': 'Social Sciences & Politics',
@@ -691,7 +707,9 @@ const footerTranslations = {
     'Kontak Kami': 'Contact Us',
     Beranda: 'Home',
     'Portal Anggota': 'Member Portal',
+    Prosiding: 'Proceedings',
     Croshiding: 'Proceedings',
+    Book: 'Books',
     'Reputable Journal': 'Reputable Journals',
     'Reputable Jurnal': 'Reputable Journals',
     Manajemen: 'Management',
@@ -748,7 +766,8 @@ const languageLabels = {
         '#reputable-empty-text': 'Belum ada jurnal bereputasi yang sesuai filter.',
         '#empty-reset-reputable': 'Tampilkan semua jurnal',
         '#empty-open-reputable': 'Ajukan Jurnal',
-        '.search-field input': 'Cari jurnal berdasarkan judul, singkatan, atau ISSN...',
+        '#journal-search': 'Cari jurnal berdasarkan judul, singkatan, atau ISSN...',
+        '#reputable-search': 'Cari jurnal berdasarkan judul, singkatan, atau ISSN...',
         '.catalog .category-row:nth-of-type(1) > strong': 'Kategori:',
         '.catalog .category-row:nth-of-type(2) > strong': 'Pengindex:',
         '.reputable-page .category-row > strong': 'Pengindex:',
@@ -761,9 +780,6 @@ const languageLabels = {
         '#next-page': 'Lanjut ›',
         '.team-heading h2': 'Dewan Editor & Reviewer',
         '.team-heading p': `Jajaran editor dan reviewer profesional yang menjaga standar kualitas publikasi ilmiah di lingkungan ${document.querySelector('.brand strong')?.textContent || 'Denpasar Institute'}.`,
-        '.team-filters [data-role="all"]': `Semua (${document.querySelectorAll('.person-card').length})`,
-        '.team-filters [data-role="Editor"]': `Editor (${document.querySelectorAll('.person-card.is-editor').length})`,
-        '.team-filters [data-role="Reviewer"]': `Reviewer (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
         '#open-manager-form': 'Daftar',
         '#open-reputable-form': 'Ajukan Jurnal',
         '#prosiding .section-heading h2': 'Prosiding',
@@ -828,8 +844,8 @@ const languageLabels = {
         '#reputable-dialog label[for="rj-publisher"]': 'Penerbit',
         '#reputable-dialog label[for="rj-email"]': 'Email Resmi',
         '#reputable-dialog fieldset legend': 'Link Pengindex',
-        '#reputable-dialog label[for="rj-journal-url"]': 'Link Jurnal (Button Selengkapnya)',
-        '#reputable-dialog label[for="rj-ojs-url"]': 'Link Current Jurnal (Button Kunjungi)',
+        '#reputable-dialog label[for="rj-journal-url"]': 'Link Jurnal (Button Link Jurnal)',
+        '#reputable-dialog label[for="rj-ojs-url"]': 'Link Current Jurnal (Button Current Jurnal)',
         '#reputable-dialog label[for="rj-cover"]': 'Unggah Cover Jurnal',
         '#reputable-dialog #rj-cover + .field-hint': 'Format gambar (JPEG/PNG/WEBP), maksimal 4 MB.',
         '#reputable-dialog label[for="rj-description"]': 'Deskripsi Jurnal',
@@ -848,7 +864,8 @@ const languageLabels = {
         '#reputable-empty-text': 'No reputable journals match this filter yet.',
         '#empty-reset-reputable': 'Show all journals',
         '#empty-open-reputable': 'Submit a Journal',
-        '.search-field input': 'Search journals by title, abbreviation, or ISSN...',
+        '#journal-search': 'Search journals by title, abbreviation, or ISSN...',
+        '#reputable-search': 'Search journals by title, abbreviation, or ISSN...',
         '.catalog .category-row:nth-of-type(1) > strong': 'Category:',
         '.catalog .category-row:nth-of-type(2) > strong': 'Indexer:',
         '.reputable-page .category-row > strong': 'Indexer:',
@@ -861,9 +878,6 @@ const languageLabels = {
         '#next-page': 'Next ›',
         '.team-heading h2': 'Editorial Board & Reviewers',
         '.team-heading p': `Our professional editors and reviewers uphold scholarly publishing standards at ${document.querySelector('.brand strong')?.textContent || 'Denpasar Institute'}.`,
-        '.team-filters [data-role="all"]': `All (${document.querySelectorAll('.person-card').length})`,
-        '.team-filters [data-role="Editor"]': `Editors (${document.querySelectorAll('.person-card.is-editor').length})`,
-        '.team-filters [data-role="Reviewer"]': `Reviewers (${document.querySelectorAll('.person-card:not(.is-editor)').length})`,
         '#open-manager-form': 'Register',
         '#open-reputable-form': 'Submit a Journal',
         '#prosiding .section-heading h2': 'Proceedings',
@@ -928,8 +942,8 @@ const languageLabels = {
         '#reputable-dialog label[for="rj-publisher"]': 'Publisher',
         '#reputable-dialog label[for="rj-email"]': 'Official Email',
         '#reputable-dialog fieldset legend': 'Indexing Links',
-        '#reputable-dialog label[for="rj-journal-url"]': 'Journal link (More Details button)',
-        '#reputable-dialog label[for="rj-ojs-url"]': 'Current journal link (Visit button)',
+        '#reputable-dialog label[for="rj-journal-url"]': 'Journal link (Journal Link button)',
+        '#reputable-dialog label[for="rj-ojs-url"]': 'Current journal link (Current Journal button)',
         '#reputable-dialog label[for="rj-cover"]': 'Upload Journal Cover',
         '#reputable-dialog #rj-cover + .field-hint': 'Image formats (JPEG/PNG/WEBP), up to 4 MB.',
         '#reputable-dialog label[for="rj-description"]': 'Journal Description',
@@ -1009,6 +1023,7 @@ function applyLanguage(language) {
         button.dataset.detailCategoryDisplay = language === 'en' ? translateCategory(button.dataset.detailCategory) : button.dataset.detailCategory;
     });
     translateNavLinks(language);
+    updateTeamFilterLabels(language === 'en');
     if (search) renderCatalog();
     if (reputableSearch) renderReputableCatalog();
     if (proceedingSearch) renderProceedingsCatalog();
@@ -1053,6 +1068,3 @@ themeToggle.addEventListener('click', () => {
     themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
     themeToggle.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
 });
-if (search) renderCatalog();
-if (reputableSearch) renderReputableCatalog();
-if (proceedingSearch) renderProceedingsCatalog();

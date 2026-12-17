@@ -23,14 +23,14 @@
     @endif
     <div class="journal-actions">
         @if ($journal->journal_url)
-            <a class="outline-button" href="{{ $journal->journal_url }}" target="_blank" rel="noopener noreferrer">Selengkapnya</a>
+            <a class="outline-button" href="{{ $journal->journal_url }}" target="_blank" rel="noopener noreferrer">Link Jurnal</a>
         @else
-            <button class="outline-button" data-detail-title="{{ $journal->title }}" data-detail-description="{{ $journal->description }}" data-detail-category="{{ $journal->category?->name }}">Selengkapnya</button>
+            <button class="outline-button" data-detail-title="{{ $journal->title }}" data-detail-description="{{ $journal->description }}" data-detail-category="{{ $journal->category?->name }}">Link Jurnal</button>
         @endif
         @if ($journal->ojs_url)
-            <a class="solid-button" href="{{ $journal->ojs_url }}" target="_blank" rel="noopener noreferrer">Kunjungi</a>
+            <a class="solid-button" href="{{ $journal->ojs_url }}" target="_blank" rel="noopener noreferrer">Current Jurnal</a>
         @else
-            <button class="solid-button" data-notice="Alamat {{ $isReputablePage ? 'current journal' : 'OJS' }} untuk {{ $journal->code }} belum ditambahkan.">Kunjungi</button>
+            <button class="solid-button" data-notice="Alamat {{ $isReputablePage ? 'current journal' : 'OJS' }} untuk {{ $journal->code }} belum ditambahkan.">Current Jurnal</button>
         @endif
     </div>
 </article>

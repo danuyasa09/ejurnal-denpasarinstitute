@@ -29,6 +29,15 @@ class SiteSetting extends Model
     ];
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'journal_shuffle_on_load' => false,
+        'journal_auto_shuffle' => false,
+        'journal_shuffle_interval_seconds' => 5,
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

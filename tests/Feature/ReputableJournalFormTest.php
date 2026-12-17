@@ -44,8 +44,8 @@ class ReputableJournalFormTest extends TestCase
             ->assertSee('Copernicus')
             ->assertSee('Others')
             ->assertSee('Link Pengindex')
-            ->assertSee('Link Jurnal (Button Selengkapnya)')
-            ->assertSee('Link Current Jurnal (Button Kunjungi)')
+            ->assertSee('Link Jurnal (Button Link Jurnal)')
+            ->assertSee('Link Current Jurnal (Button Current Jurnal)')
             ->assertSee('Unggah Cover Jurnal')
             ->assertSee('Deskripsi Jurnal');
     }

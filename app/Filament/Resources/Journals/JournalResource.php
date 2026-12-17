@@ -63,23 +63,23 @@ class JournalResource extends Resource
                     ]),
                 IndexingLinksSection::make('Tambah, ubah, atau hapus tautan profil jurnal pada lembaga pengindex sesuai kebutuhan.'),
                 Section::make('Konten & Tautan Jurnal')
-                    ->description('Tautan untuk tombol Selengkapnya, Kunjungi, dan Kirim Naskah, deskripsi, serta sampul jurnal.')
+                    ->description('Tautan untuk tombol Link Jurnal, Current Jurnal, dan Kirim Naskah, deskripsi, serta sampul jurnal.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('journal_url')
-                            ->label('Link Jurnal (Button Selengkapnya)')
+                            ->label('Link Jurnal (Button Link Jurnal)')
                             ->url()
                             ->rules(['nullable', 'url:http,https'])
                             ->maxLength(2048)
                             ->placeholder('https://ejournal.../index.php/kode')
-                            ->helperText('Dibuka saat tombol Selengkapnya diklik.'),
+                            ->helperText('Dibuka saat tombol Link Jurnal diklik.'),
                         TextInput::make('ojs_url')
-                            ->label('Link Current Jurnal (Button Kunjungi)')
+                            ->label('Link Current Jurnal (Button Current Jurnal)')
                             ->url()
                             ->rules(['nullable', 'url:http,https'])
                             ->maxLength(2048)
                             ->placeholder('https://ejournal.../issue/current')
-                            ->helperText('Dibuka saat tombol Kunjungi diklik.'),
+                            ->helperText('Dibuka saat tombol Current Jurnal diklik.'),
                         TextInput::make('submission_url')
                             ->label('Link Kirim Naskah')
                             ->url()
