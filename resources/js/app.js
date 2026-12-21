@@ -110,6 +110,7 @@ function renderCatalog() {
     }
     document.querySelectorAll('#journal-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Journal Link' : 'Link Jurnal'; });
     document.querySelectorAll('#journal-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Current Journal' : 'Current Jurnal'; });
+    document.querySelectorAll('#journal-grid .journal-actions .submit-button').forEach((button) => { button.textContent = isEnglish ? 'Submit Journal' : 'Submit Jurnal'; });
     translateFooterLinks(isEnglish ? 'en' : 'id');
     document.querySelector('#empty-state').hidden = matches.length > 0;
     document.querySelectorAll('[data-page]').forEach((button) => {
@@ -303,6 +304,7 @@ function renderReputableCatalog() {
     });
     document.querySelectorAll('#reputable-grid .journal-actions .outline-button').forEach((button) => { button.textContent = isEnglish ? 'Journal Link' : 'Link Jurnal'; });
     document.querySelectorAll('#reputable-grid .journal-actions .solid-button').forEach((button) => { button.textContent = isEnglish ? 'Current Journal' : 'Current Jurnal'; });
+    document.querySelectorAll('#reputable-grid .journal-actions .submit-button').forEach((button) => { button.textContent = isEnglish ? 'Submit Journal' : 'Submit Jurnal'; });
     translateFooterLinks(isEnglish ? 'en' : 'id');
     const count = matchingCards.length;
     const resultCount = document.querySelector('#reputable-result-count');
@@ -670,6 +672,7 @@ function translateCategory(categoryName) {
 }
 function translateNotice(notice) {
     if (notice.includes('pengiriman naskah')) return 'The manuscript submission link is not available yet.';
+    if (notice.includes('submit jurnal')) return 'The journal submission link has not been added yet.';
     if (notice.includes('prosiding jurnal')) return 'The journal proceedings link has not been added yet.';
     if (notice.includes('belum tersedia')) return 'This link is not available yet.';
     if (notice.includes('belum ditambahkan')) return 'This journal link has not been added yet.';

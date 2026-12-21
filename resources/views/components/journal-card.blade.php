@@ -1,6 +1,7 @@
 @props(['journal', 'isReputablePage' => false])
 @php
     $journalIndexLinks = collect($journal->indexingEntries());
+    $submitUrl = $journal->submission_url ?: $journal->journal_url ?: $journal->ojs_url;
 @endphp
 <article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $journalIndexLinks->pluck('key')->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">
     <div class="journal-top">
@@ -31,6 +32,11 @@
             <a class="solid-button" href="{{ $journal->ojs_url }}" target="_blank" rel="noopener noreferrer">Current Jurnal</a>
         @else
             <button class="solid-button" data-notice="Alamat {{ $isReputablePage ? 'current journal' : 'OJS' }} untuk {{ $journal->code }} belum ditambahkan.">Current Jurnal</button>
+        @endif
+        @if ($submitUrl)
+            <a class="submit-button" href="{{ $submitUrl }}" target="_blank" rel="noopener noreferrer">Submit Jurnal</a>
+        @else
+            <button type="button" class="submit-button" data-notice="Tautan submit jurnal untuk {{ $journal->code }} belum ditambahkan.">Submit Jurnal</button>
         @endif
     </div>
 </article>

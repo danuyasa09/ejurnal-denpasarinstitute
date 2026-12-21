@@ -92,6 +92,7 @@ class PortalBackofficeTest extends TestCase
                 'description' => 'Deskripsi penelitian baru.',
                 'journal_url' => 'https://example.org/jrb-info',
                 'ojs_url' => 'https://example.org/jrb',
+                'submission_url' => 'https://example.org/jrb-submit',
                 'sort_order' => 20,
                 'is_published' => true,
             ])
@@ -102,13 +103,16 @@ class PortalBackofficeTest extends TestCase
             'title' => 'Jurnal Riset Baru',
             'journal_url' => 'https://example.org/jrb-info',
             'ojs_url' => 'https://example.org/jrb',
+            'submission_url' => 'https://example.org/jrb-submit',
         ]);
         $this->get('/')
             ->assertSee('Jurnal Riset Baru')
             ->assertSee('https://example.org/jrb-info')
             ->assertSee('https://example.org/jrb')
+            ->assertSee('https://example.org/jrb-submit')
             ->assertSee('>Link Jurnal</a>', false)
-            ->assertSee('>Current Jurnal</a>', false);
+            ->assertSee('>Current Jurnal</a>', false)
+            ->assertSee('>Submit Jurnal</a>', false);
     }
 
     public function test_administrator_can_create_reputable_journals_with_indexing_links(): void

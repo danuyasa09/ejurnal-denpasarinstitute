@@ -63,7 +63,7 @@ class JournalResource extends Resource
                     ]),
                 IndexingLinksSection::make('Tambah, ubah, atau hapus tautan profil jurnal pada lembaga pengindex sesuai kebutuhan.'),
                 Section::make('Konten & Tautan Jurnal')
-                    ->description('Tautan untuk tombol Link Jurnal, Current Jurnal, dan Kirim Naskah, deskripsi, serta sampul jurnal.')
+                    ->description('Tautan untuk tombol Link Jurnal, Current Jurnal, dan Submit Jurnal / Kirim Naskah, deskripsi, serta sampul jurnal.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('journal_url')
@@ -81,12 +81,12 @@ class JournalResource extends Resource
                             ->placeholder('https://ejournal.../issue/current')
                             ->helperText('Dibuka saat tombol Current Jurnal diklik.'),
                         TextInput::make('submission_url')
-                            ->label('Link Kirim Naskah')
+                            ->label('Link Kirim Naskah / Submit Jurnal')
                             ->url()
                             ->rules(['nullable', 'url:http,https'])
                             ->maxLength(2048)
                             ->placeholder('https://ejournal.../about/submissions')
-                            ->helperText('Dibuka saat jurnal dipilih dari modal Kirim Naskah (opsional; jika kosong akan memakai Link Jurnal / Link Current Jurnal).')
+                            ->helperText('Dibuka saat tombol Submit Jurnal pada card atau modal Kirim Naskah dipilih (opsional; jika kosong akan memakai Link Jurnal / Link Current Jurnal).')
                             ->columnSpanFull(),
                         Textarea::make('description')->label('Deskripsi Jurnal')->required()->rows(5)->maxLength(10000)->columnSpanFull(),
                         FileUpload::make('cover')->label('Unggah cover jurnal')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)->disk('public')->directory('journals')->visibility('public')->columnSpanFull(),

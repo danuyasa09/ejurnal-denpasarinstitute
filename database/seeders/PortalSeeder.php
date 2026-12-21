@@ -61,6 +61,7 @@ class PortalSeeder extends Seeder
             ]);
         }
         Category::whereNotIn('name', $categoryNames)->delete();
+        Journal::whereIn('code', ['JIH', 'JMB', 'JSP'])->delete();
         foreach ([
             ['IW', 'I Nyoman Cahyadi Wijaya', 'Politeknik Negeri Bali', 'JSPP', 'Editor'],
             ['DF', 'Daeng Sani Ferdiansyah', 'Institut Agama Islam Hamzanwadi NW Pancor', 'JSPP', 'Editor'],
