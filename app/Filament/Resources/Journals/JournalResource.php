@@ -23,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
@@ -102,7 +103,7 @@ class JournalResource extends Resource
                 TextColumn::make('title')->label('Judul')->searchable()->wrap(),
                 TextColumn::make('category.name')->label('Kategori'),
                 IconColumn::make('is_reputable')->label('Reputable')->boolean(),
-                IconColumn::make('is_published')->label('Terbit')->boolean(),
+                ToggleColumn::make('is_published')->label('Terbit'),
                 TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->filters([

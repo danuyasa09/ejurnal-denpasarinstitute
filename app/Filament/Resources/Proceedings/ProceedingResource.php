@@ -21,8 +21,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
@@ -97,7 +97,7 @@ class ProceedingResource extends Resource
                 TextColumn::make('title')->label('Judul')->searchable()->wrap(),
                 TextColumn::make('category.name')->label('Kategori'),
                 TextColumn::make('event_date')->label('Tahun / Tanggal'),
-                IconColumn::make('is_published')->label('Terbit')->boolean(),
+                ToggleColumn::make('is_published')->label('Terbit'),
                 TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->filters([

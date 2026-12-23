@@ -19,8 +19,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
 class TeamMemberResource extends Resource
@@ -101,7 +101,7 @@ class TeamMemberResource extends Resource
                 TextColumn::make('name')->label('Nama')->searchable(),
                 TextColumn::make('role')->label('Peran')->badge(),
                 TextColumn::make('institution')->label('Institusi')->wrap(),
-                IconColumn::make('is_published')->label('Terbit')->boolean(),
+                ToggleColumn::make('is_published')->label('Terbit'),
             ])
             ->filters([
                 //

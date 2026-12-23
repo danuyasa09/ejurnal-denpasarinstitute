@@ -7,6 +7,7 @@ use App\Models\Journal;
 use App\Models\JournalManagerApplication;
 use App\Models\Proceeding;
 use App\Models\TeamMember;
+use App\Support\BooksCatalog;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -23,12 +24,17 @@ class PortalStatsOverview extends StatsOverviewWidget
         $totalMembers = TeamMember::where('is_published', true)->count();
         $totalApplications = JournalManagerApplication::count();
         $totalCategories = Category::count();
+        $bookStats = BooksCatalog::stats();
 
         return [
             Stat::make('Jurnal & Prosiding Terbit', $publishedJournals + $publishedProceedings)
                 ->description("{$reputableJournals} bereputasi · {$publishedProceedings} prosiding")
                 ->descriptionIcon(Heroicon::OutlinedBookOpen)
                 ->color('primary'),
+            Stat::make('Buku (Book) Tayang', $bookStats['published'])
+                ->description("{$bookStats['draft']} disembunyikan · {$bookStats['categories']} kategori")
+                ->descriptionIcon(Heroicon::OutlinedBookmarkSquare)
+                ->color('success'),
             Stat::make('Pendaftar Pengelola', $totalApplications)
                 ->description('Masuk dari Form Pengelola')
                 ->descriptionIcon(Heroicon::OutlinedUserPlus)

@@ -19,9 +19,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -112,7 +112,7 @@ class PartnerResource extends Resource
                     ->label('Baris')
                     ->formatStateUsing(fn (int $state): string => $state === 2 ? 'Baris 2' : 'Baris 1')
                     ->sortable(),
-                IconColumn::make('is_published')->label('Terbit')->boolean(),
+                ToggleColumn::make('is_published')->label('Terbit'),
                 TextColumn::make('sort_order')->label('Urutan')->sortable(),
             ])
             ->filters([
