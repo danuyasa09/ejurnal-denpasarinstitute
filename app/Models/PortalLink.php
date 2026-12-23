@@ -36,6 +36,18 @@ class PortalLink extends Model
     }
 
     /**
+     * Determine whether this link targets the dedicated Book Catalog page.
+     */
+    public function isBookLink(): bool
+    {
+        $normalizedLabel = mb_strtolower(trim($this->label));
+        $normalizedUrl = rtrim(mb_strtolower(trim($this->url)), '/');
+
+        return in_array($normalizedLabel, ['book', 'books', 'buku', 'katalog buku'], true)
+            || in_array($normalizedUrl, ['/book', '/ejournal/book', 'https://penerbityaguwipa.com/catalog', 'http://penerbityaguwipa.com/catalog'], true);
+    }
+
+    /**
      * Determine whether this link targets the journal management team section.
      */
     public function isManagementLink(): bool
@@ -57,6 +69,10 @@ class PortalLink extends Model
 
         if ($this->isProceedingLink()) {
             return route('proceedings.index');
+        }
+
+        if ($this->isBookLink()) {
+            return route('books.index');
         }
 
         if ($isSubPage && str_starts_with($this->url, '#')) {
